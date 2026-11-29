@@ -7,7 +7,7 @@ for(let g=0;g<3;g++){
  if(extraTests.some(t=>t.title===title))continue;
  const index=extraTests.length,questions=[];
  group.forEach((v,k)=>v.items.forEach((item,j)=>{
- const q={...item,q:v.title+' · № '+(j+1)+'. '+item.q,topic:v.title};
+ const q={...item,q:v.title+' · № '+(j+1)+'. '+item.q,topic:v.title,conditionHTML:v.condition};
  if(k<2){const a=Number(item.answer),values=[a,a+1,a*2||2,a+10]; const pos=(j+g+k)%4; values.splice(0,1);values.splice(pos,0,a);q.options=values.map(n=>String(n).replace('.',','));q.correctIndex=pos;delete q.answer;}
  questions.push(q);
  }));
@@ -21,6 +21,16 @@ const oldResults=renderExtraResults;renderExtraResults=function(root,index,state
  try{const key='oge-practical-attempts-v1',saved=JSON.parse(localStorage.getItem(key)||'[]');if(!saved.some(x=>x.attemptId===state.payload.attemptId)){saved.push(state.payload);localStorage.setItem(key,JSON.stringify(saved));}}catch(e){root.append(extraNode('p','История в этом браузере недоступна; отправка в таблицу работает отдельно.'));}
 };
 const previousOpen=openExtra;openExtra=function(index){previousOpen(index);if(records.has(index)){const b=document.getElementById('extra-back');b.textContent='К ОГЭ по математике';b.onclick=()=>renderExam('math','ОГЭ');formatMath(document.getElementById('extra-root'));
+ const root=document.getElementById('extra-root');
+ root.querySelectorAll('.triangle-question').forEach((wrap,i)=>{
+  const q=extraTests[index].questions[i];
+  const condition=extraNode('section',undefined,'oge-task-condition');
+  condition.setAttribute('aria-label','Общее условие: '+q.topic);
+  condition.append(extraNode('h3',q.topic+' · Общее условие'));
+  const body=extraNode('div');body.innerHTML=q.conditionHTML;condition.append(body);
+  wrap.prepend(condition);
+ });
+ formatMath(root);
  const notes=document.querySelector('#extra-root .lesson-notes');if(records.get(index).some(v=>v.title==='Автомобильные шины')){
  const lab=extraNode('section',undefined,'oge-variant');lab.append(extraNode('h3','Лаборатория: размеры колеса'));const output=extraNode('p');output.setAttribute('aria-live','polite');const inputs=[];
  for(const [label,value,min,max,step] of [['Ширина, мм',205,100,350,5],['Профиль, %',55,20,90,5],['Диск, дюймы',16,10,24,1]]){const row=extraNode('label',label+' '),input=extraNode('input');Object.assign(input,{type:'number',value,min,max,step});input.style.width='90px';row.append(input);lab.append(row);inputs.push(input);}
@@ -29,5 +39,5 @@ const previousOpen=openExtra;openExtra=function(index){previousOpen(index);if(re
  }
 }};
 function openOge(){if(location.hash==='#oge-math')renderExam('math','ОГЭ');}window.addEventListener('hashchange',openOge);openOge();
-const css=document.createElement('style');css.textContent='.oge-variant{border-top:1px solid #d4dfd0;padding:20px 0;margin:20px 0}.oge-variant table{display:block;overflow:auto;border-collapse:collapse;margin:16px 0}.oge-variant th,.oge-variant td{border:1px solid #d4dfd0;padding:10px;min-width:80px}.oge-variant li{margin:12px 0}.oge-variant ol{padding-left:28px}.oge-variant h4{margin-top:18px}';document.head.append(css);
+const css=document.createElement('style');css.textContent='.oge-task-condition{background:#faf8f1;border:1px solid #dedbcc;border-radius:12px;padding:16px;margin-bottom:18px;font-size:1rem;line-height:1.7;min-width:0}.oge-task-condition h3{margin:0 0 12px}.oge-task-condition table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:12px 0}.oge-task-condition th,.oge-task-condition td{border:1px solid #d4dfd0;padding:8px}.oge-task-condition p{margin:10px 0}.oge-task-condition svg{display:block;height:auto;max-width:100%}.oge-variant{border-top:1px solid #d4dfd0;padding:20px 0;margin:20px 0}.oge-variant table{display:block;overflow:auto;border-collapse:collapse;margin:16px 0}.oge-variant th,.oge-variant td{border:1px solid #d4dfd0;padding:10px;min-width:80px}.oge-variant li{margin:12px 0}.oge-variant ol{padding-left:28px}.oge-variant h4{margin-top:18px}';document.head.append(css);
 })();
