@@ -2089,6 +2089,9 @@ renderCatalog=function(subject,grade,topic,section){
   const link=extraNode('a','Открыть 3D-конструктор','button');
   link.href='./stereometry/index.html';link.target='_blank';link.rel='noopener';
   panel.append(link);
+  const freeLink=extraNode('a','Свободное построение · XYZ','button');
+  freeLink.href='./stereometry/free.html';freeLink.target='_blank';freeLink.rel='noopener';
+  freeLink.style.marginLeft='10px';panel.append(freeLink);
   const tabs=root.querySelector('.learning-tabs');
   if(tabs)tabs.before(panel);else root.append(panel);
  }
