@@ -2048,11 +2048,21 @@ const previousCatalog=renderCatalog,previousExam=renderExam;
 const isLab=card=>/лаборатор|симуляци|опыты/i.test(card.textContent);
 function removeCollection(root){root.querySelectorAll('[data-ege-first12]').forEach(c=>c.remove());}
 function laboratoryCards(root){return [...root.querySelectorAll('.card')].filter(isLab);}
+function addStereometryCard(root,subject,grade,section){
+ if(subject!=='math'||Number(grade)!==11||section!=='Геометрия')return;
+ const grid=root.querySelector('.cards');if(!grid||grid.querySelector('[data-stereometry-lab]'))return;
+ const card=extraNode('div',undefined,'card');card.dataset.stereometryLab='true';
+ const title=extraNode('h3','Стереометрия · 3D-конструктор');
+ const desc=extraNode('p','Интерактивная лаборатория: объёмные фигуры, диагонали, середины рёбер и сечения.');
+ const link=extraNode('a','Открыть конструктор','button');link.href='./stereometry/index.html';link.target='_blank';link.rel='noopener';
+ card.append(title,desc,link);grid.append(card);
+}
+
 function collectLabs(subject,grade){
  const root=document.getElementById(subject),saved=[...root.childNodes],selection=catalogSelection;
  const result=new Map();
  const sections=subject==='math'?['Арифметика','Алгебра','Геометрия','ЕГЭ']:['Кинематика','Динамика','Механика'];
- try{for(const section of sections){previousCatalog(subject,grade,null,section);for(const card of laboratoryCards(root)){const key=card.querySelector('h3')?.textContent+'|'+section;if(!result.has(key)){card.dataset.labSection=section;result.set(key,card);}}}}
+ try{for(const section of sections){previousCatalog(subject,grade,null,section);addStereometryCard(root,subject,grade,section);for(const card of laboratoryCards(root)){const key=card.querySelector('h3')?.textContent+'|'+section;if(!result.has(key)){card.dataset.labSection=section;result.set(key,card);}}}}
  finally{root.replaceChildren(...saved);catalogSelection=selection;}
  return [...result.values()];
 }
@@ -2070,6 +2080,7 @@ function separate(root,extra=[]){
 }
 renderCatalog=function(subject,grade,topic,section){
  previousCatalog.apply(this,arguments);const root=document.getElementById(subject);removeCollection(root);
+ if(!topic)addStereometryCard(root,subject,grade,section);
  if(grade&&(!topic||typeof topic==='object'))separate(root,!topic&&!section?collectLabs(subject,grade):[]);
 };
 renderExam=function(){previousExam.apply(this,arguments);removeCollection(document.getElementById(arguments[0]));};
