@@ -2082,6 +2082,17 @@ renderCatalog=function(subject,grade,topic,section){
  previousCatalog.apply(this,arguments);const root=document.getElementById(subject);removeCollection(root);
  if(!topic)addStereometryCard(root,subject,grade,section);
  if(grade&&(!topic||typeof topic==='object'))separate(root,!topic&&!section?collectLabs(subject,grade):[]);
+ if(subject==='math'&&Number(grade)===11&&!topic&&section==='Геометрия'){
+  const panel=extraNode('section',undefined,'section stereometry-section');
+  panel.append(extraNode('h2','Стереометрия'));
+  panel.append(extraNode('p','Построение пространственных фигур, диагоналей и сечений.'));
+  const link=extraNode('a','Открыть 3D-конструктор','button');
+  link.href='./stereometry/index.html';link.target='_blank';link.rel='noopener';
+  panel.append(link);
+  const tabs=root.querySelector('.learning-tabs');
+  if(tabs)tabs.before(panel);else root.append(panel);
+ }
+
 };
 renderExam=function(){previousExam.apply(this,arguments);removeCollection(document.getElementById(arguments[0]));};
 function showLaboratories(){
