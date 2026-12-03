@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 240" role="img" aria-labelledby="title desc">
+<title id="title">Квант — маскот PHYS&amp;MATH</title><desc id="desc">Улыбающаяся сиреневая частица с жёлтыми орбитами и маленькими спутниками.</desc>
+<defs><radialGradient id="body" cx="33%" cy="25%" r="80%"><stop stop-color="#b9aeff"/><stop offset=".65" stop-color="#8272ff"/><stop offset="1" stop-color="#6350d6"/></radialGradient></defs>
+<ellipse cx="150" cy="216" rx="64" ry="8" fill="#191351" opacity=".08"/>
+<g fill="none" stroke="#191351" stroke-width="2.5"><ellipse cx="150" cy="120" rx="128" ry="43" transform="rotate(-28 150 120)" stroke="#e9b92f" stroke-width="8"/><ellipse cx="150" cy="120" rx="125" ry="44" transform="rotate(40 150 120)" stroke="#ffde59" stroke-width="8"/></g>
+<path d="M91 143Q66 139 60 124M209 141Q229 137 238 120" fill="none" stroke="#191351" stroke-width="8" stroke-linecap="round"/>
+<circle cx="150" cy="116" r="72" fill="url(#body)" stroke="#191351" stroke-width="3"/>
+<ellipse cx="123" cy="109" rx="13" ry="19" fill="white"/><ellipse cx="174" cy="109" rx="13" ry="19" fill="white"/>
+<ellipse cx="127" cy="112" rx="6" ry="10" fill="#191351"/><ellipse cx="178" cy="112" rx="6" ry="10" fill="#191351"/>
+<circle cx="129" cy="108" r="2" fill="white"/><circle cx="180" cy="108" r="2" fill="white"/>
+<path d="M137 139Q151 153 165 138" fill="none" stroke="#191351" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="108" cy="136" rx="10" ry="5" fill="#d5b9ff"/><ellipse cx="190" cy="136" rx="10" ry="5" fill="#d5b9ff"/>
+<path d="M38 169Q139 166 248 68M52 59Q157 179 237 192" fill="none" stroke="#ffde59" stroke-width="7" stroke-linecap="round"/>
+<circle cx="250" cy="67" r="11" fill="#ffde59" stroke="#191351" stroke-width="2.5"/><circle cx="54" cy="60" r="8" fill="#61bfff" stroke="#191351" stroke-width="2.5"/>
+<path d="M250 145v16m-8-8h16M70 194v12m-6-6h12" stroke="#786cff" stroke-width="3" stroke-linecap="round"/>
+</svg>
