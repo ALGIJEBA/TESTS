@@ -28,11 +28,18 @@ window.addEventListener('hashchange',route);if(location.hash.startsWith('#pm/'))
 function softenBackButtons(){
  for(const control of main.querySelectorAll('button,a.button')){
   const text=control.textContent.trim();
-  if(text==='←'&&control.classList.contains('pm-back'))continue;
+  if(control.classList.contains('pm-back')&&control.querySelector('.pm-back-icon'))continue;
   if(!/^(?:←|Назад(?:\s|$)|К списку тем$)/.test(text))continue;
   control.setAttribute('aria-label',text.replace(/^←\s*/, '')||'Назад');
   control.title=control.getAttribute('aria-label');control.classList.add('pm-back');
-  control.textContent='←';
+  const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  icon.setAttribute('class','pm-back-icon');icon.setAttribute('viewBox','0 0 32 32');
+  icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d','M25 16H7 M15 7L7.8 14.2Q6 16 7.8 17.8L15 25');
+  path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');
+  path.setAttribute('stroke-width','4');path.setAttribute('stroke-linecap','round');
+  path.setAttribute('stroke-linejoin','round');icon.append(path);control.replaceChildren(icon);
  }
 }
 const backObserver=new MutationObserver(softenBackButtons);

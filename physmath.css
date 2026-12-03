@@ -21,3 +21,5 @@ h1,h2,h3,.pm-grade b,.pm-exam b{font-weight:850}button,input,select,textarea{fon
 button:not(.pm-back),summary{min-height:48px}summary{cursor:pointer}input:not([type=radio]):not([type=checkbox]),select{min-height:48px;font-size:18px}.answer{font-size:18px;min-height:48px}
 .button.pm-back,button.pm-back,a.pm-back{width:52px;height:52px;min-width:52px;min-height:52px;padding:0;border-radius:50%;font-family:Arial,sans-serif;font-size:28px;font-weight:700;line-height:1;flex-shrink:0}
 @media(max-width:700px){.pm-topnav a,.pm-filter a{font-size:17px;padding:11px 20px;min-height:48px}.pm-grade{min-height:116px}.pm-grade span{font-size:17px}.pm-grades{gap:10px}.pm-exam{padding:22px}.pm-title{white-space:normal}.card{padding:22px}}
+
+.pm-back-icon{display:block;width:30px;height:30px;flex-shrink:0;pointer-events:none}
