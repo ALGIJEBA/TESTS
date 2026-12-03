@@ -11,3 +11,13 @@ body>header .logo{color:var(--ink);font-size:23px;letter-spacing:-1px;text-decor
 
 /* Квант остаётся в потоке страницы и не перекрывает элементы управления. */
 .pm-quant{display:flex;flex-direction:column;align-items:center;margin:-40px auto 23px;max-width:100%;gap:3px}.pm-quant img{display:block;width:180px;height:144px;max-width:100%;object-fit:contain}.pm-quant figcaption{font-size:14px;color:#595173}.pm-doodle.two{right:4%;top:29%}@media(max-width:700px){.pm-quant{margin:-42px auto 20px}.pm-quant img{width:140px;height:112px}.pm-quant figcaption{font-size:14px}.pm-doodle.two{top:32%}}
+
+/* Softer type and comfortable controls on desktop and phones. */
+@font-face{font-family:Nunito;src:url('./assets/Nunito.ttf') format('truetype');font-style:normal;font-weight:200 1000;font-display:swap}
+body{font-family:Nunito,'Trebuchet MS',Arial,sans-serif;font-size:18px;font-weight:600;line-height:1.65}
+h1,h2,h3,.pm-grade b,.pm-exam b{font-weight:850}button,input,select,textarea{font-family:inherit}button,.button,.pm-topnav a,.pm-filter a{font-weight:800}
+.button,button.button,.card .button,.breadcrumbs .button,.pm-topnav a,.pm-filter a{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 25px;font-size:18px;line-height:1.4;white-space:normal;text-align:center;max-width:100%;box-sizing:border-box}
+.card p,.pm-grade span{font-size:18px}.pm-caption,.pm-footer,footer{font-size:16px}.pm-grade{min-height:150px}.pm-grade span{font-weight:750}.pm-exam span{font-size:18px;font-weight:700}
+button:not(.pm-back),summary{min-height:48px}summary{cursor:pointer}input:not([type=radio]):not([type=checkbox]),select{min-height:48px;font-size:18px}.answer{font-size:18px;min-height:48px}
+.button.pm-back,button.pm-back,a.pm-back{width:52px;height:52px;min-width:52px;min-height:52px;padding:0;border-radius:50%;font-family:Arial,sans-serif;font-size:28px;font-weight:700;line-height:1;flex-shrink:0}
+@media(max-width:700px){.pm-topnav a,.pm-filter a{font-size:17px;padding:11px 20px;min-height:48px}.pm-grade{min-height:116px}.pm-grade span{font-size:17px}.pm-grades{gap:10px}.pm-exam{padding:22px}.pm-title{white-space:normal}.card{padding:22px}}

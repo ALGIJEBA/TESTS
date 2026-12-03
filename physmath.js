@@ -24,4 +24,18 @@ showPageOriginal(portal.id);
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#pm/"]');if(a&&a.hash===location.hash){e.preventDefault();route();}});
 window.addEventListener('hashchange',route);if(location.hash.startsWith('#pm/'))route();else if(!location.hash)showPageOriginal('home');
+// Keep legacy and dynamically rendered return controls consistent.
+function softenBackButtons(){
+ for(const control of main.querySelectorAll('button,a.button')){
+  const text=control.textContent.trim();
+  if(text==='←'&&control.classList.contains('pm-back'))continue;
+  if(!/^(?:←|Назад(?:\s|$)|К списку тем$)/.test(text))continue;
+  control.setAttribute('aria-label',text.replace(/^←\s*/, '')||'Назад');
+  control.title=control.getAttribute('aria-label');control.classList.add('pm-back');
+  control.textContent='←';
+ }
+}
+const backObserver=new MutationObserver(softenBackButtons);
+backObserver.observe(main,{childList:true,subtree:true,characterData:true});
+softenBackButtons();
 })();
