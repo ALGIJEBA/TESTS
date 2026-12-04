@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+let calls=0;
+const ctx={grade8FunctionsIndex:42,document:{createElement:()=>({})},theoryPanel:()=>{calls++;return {children:[],prepend(n){this.children.unshift(n)}}}};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync('graphs-homework-8.js','utf8'),ctx);
+assert.equal(ctx.theoryPanel({extra:7}).children.length,0);
+const panel=ctx.theoryPanel({extra:42}),hw=panel.children[0];assert.equal(calls,2);assert.equal(hw.id,'graphs-homework-8');
+assert.equal((hw.innerHTML.match(/<article /g)||[]).length,3);
+for(const text of ['y = x + 1','y = 2x','y = −x + 3','y = 2x − 2','y = x + 3','5 рублей','6 страниц','не соединяй'])assert(hw.innerHTML.includes(text));
+assert(!/fetch|doPost|endpoint|extraTests\.push/.test(fs.readFileSync('graphs-homework-8.js','utf8')));
+console.log('Homework: correct topic, three cards, discrete domain, existing panel preserved');
