@@ -2060,6 +2060,10 @@ function addStereometryCard(root,subject,grade,section){
  const cube=extraNode('div',undefined,'card');cube.dataset.cubePlanesLab='true';
  const cubeLink=extraNode('a','Начать лабораторную','button');cubeLink.href='./stereometry/cube-planes.html';cubeLink.target='_blank';cubeLink.rel='noopener';
  cube.append(extraNode('h3','Плоскости в кубе'),extraNode('p','Интерактивная лаборатория · 25–35 минут · обучение, проверка и исследование'),cubeLink);grid.append(cube);
+ for(const [title,path] of [['Плоскости в тетраэдре','tetrahedron-planes.html'],['Плоскости в четырёхугольной пирамиде','pyramid-planes.html']]){
+ const card=extraNode('div',undefined,'card');const link=extraNode('a','Начать лабораторную','button');link.href='./stereometry/'+path;link.target='_blank';link.rel='noopener';card.append(extraNode('h3',title),extraNode('p','Интерактивная лаборатория · плоскости и сечения через середины рёбер'),link);grid.append(card);
+ }
+
 }
 
 function collectLabs(subject,grade){
@@ -2097,6 +2101,10 @@ renderCatalog=function(subject,grade,topic,section){
   freeLink.href='./stereometry/free.html';freeLink.target='_blank';freeLink.rel='noopener';
   freeLink.style.marginLeft='10px';panel.append(freeLink);
   const cubeLink=extraNode('a','Плоскости в кубе','button');cubeLink.href='./stereometry/cube-planes.html';cubeLink.target='_blank';cubeLink.rel='noopener';cubeLink.style.marginLeft='10px';panel.append(cubeLink);
+ for(const [title,path] of [['Плоскости в тетраэдре','tetrahedron-planes.html'],['Плоскости в четырёхугольной пирамиде','pyramid-planes.html']]){
+ const link=extraNode('a',title,'button');link.href='./stereometry/'+path;link.target='_blank';link.rel='noopener';link.style.margin='6px';panel.append(link);
+ }
+
   const tabs=root.querySelector('.learning-tabs');
   if(tabs)tabs.before(panel);else root.append(panel);
  }
