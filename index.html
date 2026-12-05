@@ -2057,6 +2057,9 @@ function addStereometryCard(root,subject,grade,section){
  const desc=extraNode('p','Интерактивная лаборатория: объёмные фигуры, диагонали, середины рёбер и сечения.');
  const link=extraNode('a','Открыть конструктор','button');link.href='./stereometry/index.html';link.target='_blank';link.rel='noopener';
  card.append(title,desc,link);grid.append(card);
+ const cube=extraNode('div',undefined,'card');cube.dataset.cubePlanesLab='true';
+ const cubeLink=extraNode('a','Начать лабораторную','button');cubeLink.href='./stereometry/cube-planes.html';cubeLink.target='_blank';cubeLink.rel='noopener';
+ cube.append(extraNode('h3','Плоскости в кубе'),extraNode('p','Интерактивная лаборатория · 25–35 минут · обучение, проверка и исследование'),cubeLink);grid.append(cube);
 }
 
 function collectLabs(subject,grade){
@@ -2093,6 +2096,7 @@ renderCatalog=function(subject,grade,topic,section){
   const freeLink=extraNode('a','Свободное построение · XYZ','button');
   freeLink.href='./stereometry/free.html';freeLink.target='_blank';freeLink.rel='noopener';
   freeLink.style.marginLeft='10px';panel.append(freeLink);
+  const cubeLink=extraNode('a','Плоскости в кубе','button');cubeLink.href='./stereometry/cube-planes.html';cubeLink.target='_blank';cubeLink.rel='noopener';cubeLink.style.marginLeft='10px';panel.append(cubeLink);
   const tabs=root.querySelector('.learning-tabs');
   if(tabs)tabs.before(panel);else root.append(panel);
  }
