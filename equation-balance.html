@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Равновесие уравнений · PHYS&MATH</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:#243452;font:600 16px/1.5 system-ui,sans-serif}main{max-width:1260px;margin:auto;padding:clamp(12px,3vw,32px)}h1{font-size:clamp(27px,5vw,45px);line-height:1.1;margin:.4em 0}h2{font-size:20px;margin:.4em 0}p{margin:.5em 0}a{color:#405887}.card{background:white;border:1px solid #dce5f2;border-radius:22px;padding:clamp(12px,2vw,22px);margin:12px 0}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:9px 0}.row label{display:flex;align-items:center;gap:7px;flex-wrap:wrap}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #adbed7;border-radius:12px;background:white;padding:9px 12px;min-height:44px;max-width:100%}button{cursor:pointer;font-weight:750}button:hover,button[aria-pressed=true]{background:#e2ebfb}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #5b69a1;outline-offset:2px}.primary{background:#e2e8ff}.layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(240px,1fr);gap:14px}.formula{text-align:center;font-size:clamp(24px,5vw,44px);font-weight:850;overflow-wrap:anywhere;line-height:1.5}.fraction{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1;margin:0 .12em}.fraction span:first-child{border-bottom:1.5px solid;padding:0 .14em .14em}.fraction span:last-child{padding:.12em .14em 0}
+.scene{position:relative;background:#eff4fc;border-radius:18px;padding:5px 8px 10px}.scene svg{display:block;width:100%;height:auto}.beam{transform-origin:300px 92px}.pans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 2% 12px}.pan{background:#fff;border:2px solid #c1d2e7;border-radius:15px;min-width:0;min-height:110px;padding:8px;transform:translateY(var(--shift,0px))}.chips{display:flex;gap:5px;flex-wrap:wrap;align-content:flex-start;max-height:210px;overflow:auto}.tile{min-width:42px;padding:5px 8px;border-color:#79b9af;background:#d6f2ec;touch-action:none;user-select:none;display:inline-flex;align-items:center;justify-content:center}.tile.neg{background:#fce0dc;border-color:#d9948f}.tile.var{background:#e9e0fb;border-color:#a294c9}.tile.var.neg{background:#e1d2f7;border-color:#8667a4}.tile.group{background:#e8eefb;border:2px dashed #8299bf}.tile.chosen{outline:3px solid #425884;outline-offset:1px}.ghost{position:fixed;pointer-events:none;z-index:10;transform:translate(12px,12px);opacity:.9}.status{background:#e9f2fd;padding:11px 13px;border-radius:12px;overflow-wrap:anywhere}.status.bad{background:#ffebe8}.status.good{background:#e0f3e7}.history{max-height:680px;overflow:auto}.history li{margin:8px 0;overflow-wrap:anywhere}.history button{width:100%;text-align:left}.history small{display:block}.trash{border:2px dashed #a8b8ce;padding:8px;border-radius:12px}.groups{display:flex;flex-wrap:wrap;gap:8px}.groups span{border:1px solid #aebfe0;border-radius:8px;padding:6px}.groups span:first-child{background:#e0f3e7}textarea{width:100%;min-height:70px}input.short{width:110px}fieldset{min-width:0;border:1px solid #ccd8e9;border-radius:12px}summary{cursor:pointer}dialog{border:1px solid #c0cfe4;border-radius:18px;max-width:min(93vw,500px);color:inherit}dialog::backdrop{background:#17244065}@media(max-width:820px){.layout{grid-template-columns:1fr}.history{max-height:280px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main><a href="./" aria-label="На главную PHYS&amp;MATH">❮ PHYS&amp;MATH</a><h1>Равновесие уравнений</h1>
+<div class="row"><label>Режим <select id="mode"><option value="learn">Обучение</option><option value="solve">Решение уравнений</option><option value="free">Свободный эксперимент</option><option value="error">Найди ошибку</option><option value="teacher">Конструктор преподавателя</option></select></label><label>Уровень <select id="level"></select></label><label>Пример <select id="example"></select></label><button id="generate">Новое уравнение</button></div>
+<p id="guide"></p>
+<div class="layout"><div>
+<section class="card"><div id="equation" class="formula"></div><p id="balance" class="status"></p>
+<div class="scene"><svg viewBox="0 0 600 200" role="img" aria-label="Двухчашечные весы"><path d="M248 188H352L300 91Z" fill="#c6d3e8"/><path d="M203 190H397" stroke="#7186ab" stroke-width="12" stroke-linecap="round"/><g id="beam" class="beam"><path d="M104 92H496" stroke="#586e9a" stroke-width="13" stroke-linecap="round"/></g><path id="cordL" fill="none" stroke="#849bbb" stroke-width="3"/><path id="cordR" fill="none" stroke="#849bbb" stroke-width="3"/><path id="trayL" fill="#bce2da" stroke="#7186ab" stroke-width="4"/><path id="trayR" fill="#bce2da" stroke="#7186ab" stroke-width="4"/><circle cx="300" cy="92" r="13" fill="#fff" stroke="#586e9a" stroke-width="5"/></svg>
+<div class="pans"><section class="pan" data-pan="0"><b>Левая чаша</b><div class="chips" id="left"></div></section><section class="pan" data-pan="1"><b>Правая чаша</b><div class="chips" id="right"></div></section></div></div>
+<div class="row" id="values"><label>x <input class="short" id="valueX" value="3"></label><label>y <input class="short" id="valueY" value="1"></label><button id="setValues">Применить значения</button></div>
+<p>Отрицательные значения здесь обозначают алгебраические грузы. Груз можно перетащить или выбрать нажатием, затем указать чашу.</p></section>
+<section class="card"><h2>Грузы</h2><div class="chips" id="palette"></div><div class="row"><label>Свой груз <input class="short" id="custom" placeholder="Например, −3/5"></label><button id="customAdd">Создать</button><button data-dest="0">На левую</button><button data-dest="1">На правую</button><button id="remove" class="trash" data-trash>Удалить выбранные</button></div>
+<div class="row"><button id="addBoth">Прибавить к обеим</button><button id="subBoth">Вычесть из обеих</button><button id="combine">Объединить выбранные</button><button id="cancelPairs">Убрать противоположные</button><button id="expand">Раскрыть скобки</button></div>
+<div class="row"><label>Число <input class="short" id="factor" value="3"></label><button id="multiply">Умножить обе части</button><button id="divide">Разделить обе части</button><button id="split">Разделить выбранный груз на части</button></div><div id="divisionView"></div>
+</section>
+<section class="card"><h2>Преобразования</h2><div class="row"><button id="check" class="primary">Проверить</button><button id="hint">Подсказка</button><button id="undo">Отменить действие</button><button id="redo">Повторить действие</button><button id="simplify">Упростить выражение</button><button id="reset">Сбросить</button><button id="edit">Изменить условие</button><button id="substitute">Показать проверку подстановкой</button></div>
+<div id="feedback" class="status" role="status">Выбери груз и попробуй изменить одну чашу.</div><div id="proof"></div>
+<label for="reflection" id="reflectionLabel">Почему весы остались в равновесии?</label><textarea id="reflection" placeholder="Запиши объяснение своими словами"></textarea></section>
+</div><aside class="card"><h2>История</h2><p>Нажми на шаг, чтобы к нему вернуться.</p><ol id="history" class="history"></ol><p id="stats"></p></aside></div>
+</main>
+<dialog id="moveDialog"><form method="dialog"><h2>Какой знак будет у груза?</h2><p id="moveText"></p><div class="row"><button type="button" id="same">Оставить знак</button><button type="button" id="flip">Изменить знак</button><button>Отмена</button></div></form></dialog>
+<dialog id="editDialog"><form id="editForm"><h2>Изменить условие</h2><p>Введите линейное уравнение. Поддерживаются x, y, скобки и дробные коэффициенты. Пример записи: 2(x+3) = 14.</p><label>Уравнение <input id="editText" required maxlength="200"></label><p id="editError" role="status"></p><div class="row"><button>Применить</button><button type="button" id="closeEdit">Отмена</button></div></form></dialog>
+<script>
+
+'use strict';
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>b?gcd(b,a%b):(a<0n?-a:a);
+function rat(n,d=1n){
+  if(!d)throw Error('На ноль делить нельзя.');
+  const g=gcd(n,d)*(d<0n?-1n:1n);
+  return [n/g,d/g];
+}
+const R=n=>rat(BigInt(n)),zero=R(0),one=R(1);
+const add=(a,b)=>rat(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);
+const mul=(a,b)=>rat(a[0]*b[0],a[1]*b[1]);
+const neg=a=>[-a[0],a[1]],div=(a,b)=>rat(a[0]*b[1],a[1]*b[0]);
+const nonzero=a=>a[0]!==0n,abs=a=>a[0]<0n?neg(a):a;
+const z=()=>[zero,zero,zero],plus=(a,b)=>a.map((v,i)=>add(v,b[i])),scale=(a,k)=>a.map(v=>mul(v,k));
+const flat=tiles=>tiles.reduce((v,t)=>plus(v,t.v),z());
+const isConst=v=>!nonzero(v[0])&&!nonzero(v[1]);
+const tile=(k,c)=>({v:z().map((v,i)=>i===k?c:v)});
+const scaled=(t,k)=>({...t,v:scale(t.v,k), ...(t.items?{factor:mul(t.factor,k)}:{})});
+function compact(v){return v.flatMap((c,i)=>nonzero(c)?[tile(i,c)]:[]);}
+function number(s){
+  const value=s.trim().replace(/−/g,'-').replace(',','.');
+  if(!/^[+-]?\d{1,15}(?:[./]\d{1,15})?$/.test(value))throw Error('Введите целое число, десятичную или обыкновенную дробь.');
+  if(value.includes('/')){const [a,b]=value.split('/');return rat(BigInt(a),BigInt(b));}
+  if(value.includes('.')){const [a,b]=value.split('.');return rat(BigInt(a+b),10n**BigInt(b.length));}
+  return R(value);
+}
+function parseSide(text){
+  const src=text.replaceAll('−','-').replaceAll(',','.').replace(/[×·]/g,'*').replace(/\s/g,'').toLowerCase();
+  const tokens=src.match(/\d+(?:\.\d+)?|[xy()+*/-]/g)||[];
+  if(!src||tokens.join('')!==src)throw Error('Допустимы числа, x, y, скобки и арифметические знаки.');
+  let at=0;
+  function atom(){
+    const t=tokens[at++];
+    if(t==='('){
+      const items=expr();
+      if(tokens[at++]!==')')throw Error('Закройте скобку.');
+      return {v:flat(items),items,factor:one};
+    }
+    if(t==='x'||t==='y')return tile(t==='x'?0:1,one);
+    if(t&&/^\d/.test(t))return tile(2,number(t));
+    throw Error('Ожидалось число, переменная или скобка.');
+  }
+  function term(){
+    let sign=one;
+    while(tokens[at]==='+'||tokens[at]==='-')if(tokens[at++]==='-')sign=neg(sign);
+    let result=scaled(atom(),sign);
+    while(at<tokens.length&&/^(?:\*|\/|[xy(]|\d)/.test(tokens[at])){
+      const op=tokens[at];
+      if(op==='*'||op==='/')at++;
+      const next=atom();
+      if(op==='/'){
+        if(!isConst(next.v))throw Error('Знаменатель должен быть числом.');
+        result=scaled(result,div(one,next.v[2]));
+      }else if(isConst(result.v))result=scaled(next,result.v[2]);
+      else if(isConst(next.v))result=scaled(result,next.v[2]);
+      else throw Error('Лаборатория работает с линейными уравнениями.');
+    }
+    return result;
+  }
+  function expr(){
+    const out=[term()];
+    while(tokens[at]==='+'||tokens[at]==='-')out.push(term());
+    return out;
+  }
+  const out=expr();
+  if(at!==tokens.length)throw Error('Проверьте знаки и скобки.');
+  return out;
+}
+function parse(s){
+  const sides=s.split('=');
+  if(sides.length!==2)throw Error('Нужен один знак равенства.');
+  return sides.map(parseSide);
+}
+function classify(b){
+  const v=plus(flat(b[0]),scale(flat(b[1]),R(-1)));
+  const pivot=v.findIndex((a,i)=>i<2&&nonzero(a));
+  if(pivot<0)return {key:nonzero(v[2])?'none':'all',v};
+  return {key:v.map(a=>div(a,v[pivot]).join('/')).join(','),v,pivot};
+}
+function frac(r){
+  const a=abs(r);
+  return (r[0]<0n?'−':'')+(a[1]===1n?a[0]:'<span class="fraction"><span>'+a[0]+'</span><span>'+a[1]+'</span></span>');
+}
+function showTile(t){
+  if(t.items)return (t.factor[0]===1n&&t.factor[1]===1n?'':t.factor[0]===-1n&&t.factor[1]===1n?'−':frac(t.factor))+'('+expression(t.items)+')';
+  return t.v.flatMap((r,i)=>{
+    if(!nonzero(r))return [];
+    const a=abs(r),symbol=['x','y',''][i];
+    return [[r[0]<0n,(symbol&&a[0]===1n&&a[1]===1n?'':frac(a))+symbol]];
+  }).map(([n,s],i)=>(i?(n?' − ':' + '):n?'−':'')+s).join('')||'0';
+}
+function expression(tiles){return tiles.map((t,i)=>{const s=showTile(t);return i?(s.startsWith('−')?' − '+s.slice(1):' + '+s):s;}).join('')||'0';}
+const equation=b=>expression(b[0])+' = '+expression(b[1]);
+const levels=[
+  ['Понимание равенства','3+2=5','7=4+3','8-2=6'],
+  ['Одно действие','x+3=8','x-4=7','3x=15','x/4=6'],
+  ['Несколько действий','2x+3=11','5x-7=18','12-2x=4'],
+  ['Неизвестные в обеих частях','5x+2=3x+10','7x-4=2x+16','3x+8=5x-2'],
+  ['Отрицательные числа','-2x+5=13','4x-7=-15','-3x+2=2x-8'],
+  ['Скобки','2(x+3)=14','3(x-2)=2x+5','4(x+1)-2(x-3)=18'],
+  ['Дроби','x/2+1/3=5/6','3x/4-1/2=1','x/3+x/6=4'],
+  ['Особые случаи','2x+3=2x+5','2(x+3)=2x+6','3x-2=3(x-1)+1']
+];
+function generated(level){
+  const rand=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
+  const x=rand(2,9),a=rand(2,6),b=rand(1,9),k=rand(2,5);
+  return [
+    b+'+'+x+'='+String(b+x),
+    'x+'+b+'='+String(x+b),
+    a+'x+'+b+'='+String(a*x+b),
+    (a+k)+'x+'+b+'='+a+'x+'+String(k*x+b),
+    '-'+a+'x+'+b+'='+String(a*x+b),
+    a+'(x+'+b+')='+String(a*(x+b)),
+    'x/'+a+'+'+b+'/'+a+'='+String(x+b)+'/'+a,
+    a+'(x+'+b+')='+a+'x+'+(a*b+rand(0,1))
+  ][level];
+}
+
+let board,original,source,history=[],cursor=0,picked=new Set(),paletteChoice=0,pending=null,hints=0,mode='learn',level=2;
+let xValue=R(3),yValue=R(1),notice='',noticeKind='',proof='',grouping='';
+const palette=[...Array.from({length:10},(_,i)=>tile(2,R(i+1))),...Array.from({length:10},(_,i)=>tile(2,R(-i-1))),tile(0,one),tile(0,R(-1)),tile(1,one),tile(1,R(-1)),tile(2,rat(1n,2n)),tile(2,rat(1n,3n)),tile(2,rat(-1n,2n))];
+const storageKey='physmath-equation-balance-v1';
+let progress={solved:{},errors:0,reflection:''};
+try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved&&typeof saved==='object')progress={...progress,...saved};}catch{}
+const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(progress));}catch{}};
+$('reflection').value=progress.reflection;
+$('reflection').oninput=()=>{progress.reflection=$('reflection').value;persist();};
+const shortMode=()=>mode==='free'||mode==='teacher';
+function setNote(message,kind=''){notice=message;noticeKind=kind;}
+function fail(message){setNote(message,'bad');draw();}
+function init(text){
+  original=parse(text);source=text;board=original;picked.clear();paletteChoice=0;hints=0;proof='';grouping='';
+  history=[{board,action:'Исходное уравнение'}];cursor=0;
+  setNote('Начни с действия на весах.');
+  if(mode==='error'){
+    const bad=[board[0].concat(tile(2,R(-1))),board[1]];
+    history.push({board:bad,action:'Ошибочный шаг: вычли 1 только слева',same:false});cursor=1;board=bad;
+    setNote('Вычли 1 только из левой части. Восстанови равносильность и объясни исправление.','bad');
+  }
+  draw();
+}
+function commit(next,action,message=''){
+  const same=classify(board).key===classify(next).key;
+  history.splice(cursor+1);
+  history.push({board:next,action,same});cursor++;
+  board=next;picked.clear();proof='';grouping='';hints=0;
+  if(!same&&!shortMode()){progress.errors++;persist();}
+  setNote(message||(same?'Равносильность сохранена.':'Множество решений изменилось.'),same?'good':'bad');draw();
+}
+function go(i){
+  if(i<0||i>=history.length)return;
+  cursor=i;board=history[i].board;picked.clear();proof='';grouping='';hints=0;
+  setNote('Показан шаг '+i+'.');draw();
+}
+function witness(){
+  if(shortMode())return [xValue,yValue,one];
+  const c=classify(original);
+  if(c.pivot===undefined)return [xValue,yValue,one];
+  if(c.pivot===0)return [div(neg(add(c.v[2],mul(c.v[1],yValue))),c.v[0]),yValue,one];
+  return [xValue,div(neg(add(c.v[2],mul(c.v[0],xValue))),c.v[1]),one];
+}
+const evaluate=(v,w)=>v.reduce((sum,c,i)=>add(sum,mul(c,w[i])),zero);
+function tileMarkup(t,id){
+  const first=t.v.find(nonzero)||zero;
+  const kind=t.items?'group':isConst(t.v)?'':'var';
+  const chosen=id.startsWith('p')?paletteChoice===+id.slice(1):picked.has(id);
+  return '<button type="button" class="tile '+kind+(first[0]<0n?' neg':'')+(chosen?' chosen':'')+'" data-tile="'+id+'" aria-pressed="'+chosen+'">'+showTile(t)+'</button>';
+}
+function paintScale(angle){
+  $('beam').style.transform='rotate('+angle+'deg)';
+  for(const [j,key] of ['L','R'].entries()){
+    const d=j?196:-196,theta=angle*Math.PI/180,tx=300+d*Math.cos(theta),ty=92+d*Math.sin(theta);
+    const y=ty+51;
+    document.querySelector('[data-pan="'+j+'"]').style.setProperty('--shift',((ty-92)*.55)+'px');
+    $('cord'+key).setAttribute('d','M'+tx+' '+ty+'L'+(tx-55)+' '+y+'M'+tx+' '+ty+'L'+(tx+55)+' '+y);
+    $('tray'+key).setAttribute('d','M'+(tx-69)+' '+y+'Q'+tx+' '+(y+48)+' '+(tx+69)+' '+y+'Z');
+  }
+}
+let visibleAngle=0, angleFrame=0;
+function animateScale(target){
+  cancelAnimationFrame(angleFrame);
+  const start=visibleAngle, began=performance.now();
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function update(now){
+    const f=reduced?1:Math.min(1,(now-began)/380);
+    visibleAngle=start+(target-start)*(1-(1-f)**3);
+    paintScale(visibleAngle);
+    if(f<1)angleFrame=requestAnimationFrame(update);
+  }
+  if(start===target||reduced){visibleAngle=target;paintScale(target);}else angleFrame=requestAnimationFrame(update);
+}
+function draw(){
+  $('equation').innerHTML=equation(board);
+  $('left').innerHTML=board[0].map((t,j)=>tileMarkup(t,'0:'+j)).join('')||'Пусто';
+  $('right').innerHTML=board[1].map((t,j)=>tileMarkup(t,'1:'+j)).join('')||'Пусто';
+  $('palette').innerHTML=palette.map((t,j)=>tileMarkup(t,'p'+j)).join('');
+  const w=witness(),delta=add(evaluate(flat(board[0]),w),neg(evaluate(flat(board[1]),w)));
+  const magnitude=Number(delta[0])/Number(delta[1]);
+  const angle=delta[0]===0n?0:(delta[0]>0n?-1:1)*Math.min(15,4+Math.log1p(Number.isNaN(magnitude)?Infinity:Math.abs(magnitude))*4);
+  animateScale(angle);
+  const analytical=classify(board);
+  $('balance').textContent=(delta[0]===0n?'Весы в равновесии.':delta[0]>0n?'Левая чаша опустилась.':'Правая чаша опустилась.')+(shortMode()?' Наклон зависит от заданных x и y.':analytical.key==='none'?' После упрощения получается неверное числовое равенство.':analytical.key==='all'?' Это равенство верно при любых значениях.':' Наклон показывает сравнение при контрольном значении.');
+  $('values').hidden=!shortMode();$('values').style.display=shortMode()?'flex':'none';
+  $('feedback').textContent=notice;$('feedback').className='status '+noticeKind;
+  $('proof').innerHTML=proof;$('divisionView').innerHTML=grouping;
+  $('history').innerHTML=history.map((h,i)=>'<li><button data-history="'+i+'" aria-pressed="'+(i===cursor)+'">'+equation(h.board)+'<small>'+(i?equation(history[i-1].board)+' → ':'')+h.action+(i?' · '+(h.same?'равносильно':'множество решений изменилось'):'')+'</small></button></li>').join('');
+  $('undo').disabled=cursor===0;$('redo').disabled=cursor===history.length-1;
+  $('stats').textContent='Решено: '+Object.keys(progress.solved).length+' · ошибок преобразования: '+progress.errors;
+}
+function selected(){
+  return [...picked].map(id=>{const [side,i]=id.split(':').map(Number);return {side,i,t:board[side][i]};}).filter(e=>e.t);
+}
+function appendTo(side,t){commit(board.map((a,j)=>j===side?[...a,t]:a),'Добавлен груз на '+(side?'правую':'левую')+' чашу.');}
+function removeTiles(items){
+  if(!items.length)return fail('Выбери один или несколько грузов.');
+  commit(board.map((a,j)=>a.filter((_,i)=>!items.some(e=>e.side===j&&e.i===i))),'Удалены выбранные грузы.');
+}
+function requestMove(item,to){
+  if(item.side===to)return;
+  pending={...item,to};$('moveText').innerHTML='Перенеси '+showTile(item.t)+' на '+(to?'правую':'левую')+' чашу.';$('moveDialog').showModal();
+}
+function transfer(flip){
+  if(!pending)return;
+  const {t,side,i,to}=pending;pending=null;$('moveDialog').close();
+  const next=board.map((a,j)=>j===side?a.filter((_,k)=>k!==i):j===to?[...a,flip?scaled(t,R(-1)):t]:a);
+  const inverse=scaled(t,R(-1)),before=board;
+  commit(next,flip?'Перенос со сменой знака.':'Перенос с прежним знаком.',flip?'К обеим частям прибавили противоположное слагаемое.':'Весы показали последствие неверного знака. Отмени шаг и попробуй снова.');
+  $('reflectionLabel').textContent='Почему при переносе меняется знак?';
+  if(flip){proof='<p>'+equation(before)+'</p><p>'+equation(before.map(a=>[...a,inverse]))+'</p><p>'+equation(next)+'</p>';draw();}
+}
+function destination(side){
+  const items=selected();
+  if(items.length===1)return requestMove(items[0],side);
+  if(items.length>1)return fail('Для переноса выбери один груз.');
+  appendTo(side,palette[paletteChoice]);
+}
+function symmetric(sign){
+  const items=selected(),t=items.length===1?items[0].t:items.length?{v:flat(items.map(e=>e.t))}:palette[paletteChoice];
+  const change=scaled(t,R(sign));
+  commit(board.map(a=>[...a,change]),sign===1?'Прибавили один груз к обеим частям.':'Вычли один груз из обеих частей.');
+  $('reflectionLabel').textContent='Почему весы остались в равновесии?';
+}
+function sameType(t){const ix=t.v.flatMap((r,i)=>nonzero(r)?[i]:[]);return t.items||ix.length!==1?-1:ix[0];}
+function combine(){
+  const items=selected();
+  if(items.length<2||items.some(e=>e.side!==items[0].side||sameType(e.t)<0||sameType(e.t)!==sameType(items[0].t)))return fail('Выбери два или больше подобных слагаемых на одной чаше.');
+  const side=items[0].side,merged=compact(flat(items.map(e=>e.t)));
+  commit(board.map((a,j)=>j===side?[...a.filter((_,i)=>!items.some(e=>e.i===i)),...merged]:a),'Объединили подобные слагаемые.');
+}
+function cancellation(){
+  const next=board.map(a=>{const used=new Set();for(let i=0;i<a.length;i++){if(used.has(i))continue;const j=a.findIndex((t,k)=>k>i&&!used.has(k)&&plus(a[i].v,t.v).every(r=>!nonzero(r)));if(j>=0){used.add(i);used.add(j);}}return a.filter((_,i)=>!used.has(i));});
+  if(next.every((a,j)=>a.length===board[j].length))return fail('На чашах пока нет пар с противоположными значениями.');
+  commit(next,'Убрали пары, сумма которых равна нулю.');
+}
+function expand(t){
+  if(!t.items)return [t];
+  const whole=t.factor[1]===1n&&abs(t.factor)[0]<=10n;
+  const copies=whole?Number(abs(t.factor)[0]):1,k=whole?R(t.factor[0]<0n?-1:1):t.factor;
+  return Array.from({length:copies},()=>t.items.flatMap(u=>expand(scaled(u,k)))).flat();
+}
+function groupView(next,count){
+  return next.map((a,j)=>'<p>'+ (j?'Правая':'Левая')+' чаша. Оставляем выделенную группу.</p><div class="groups">'+Array.from({length:count},()=>'<span>'+expression(a)+'</span>').join('')+'</div>').join('');
+}
+function operation(isDivide){
+  try{
+    const k=number($('factor').value);
+    if(!nonzero(k))throw Error(isDivide?'На ноль делить нельзя.':'Умножение на ноль теряет исходное уравнение.');
+    const next=board.map(a=>compact(scale(flat(a),isDivide?div(one,k):k)));
+    commit(next,isDivide?'Разделили обе части на выбранное число.':'Умножили обе части на выбранное число.');
+    if(isDivide&&k[1]===1n&&k[0]>1n&&k[0]<=12n){grouping=groupView(next,Number(k[0]));draw();}
+    if(isDivide)$('reflectionLabel').textContent='Почему нужно разделить обе части?';
+  }catch(e){fail(e.message);}
+}
+function split(){
+  try{
+    const k=number($('factor').value),items=selected();
+    if(items.length!==1||k[1]!==1n||k[0]<2n||k[0]>12n)throw Error('Выбери один груз и укажи целое число частей от 2 до 12.');
+    const {side,i,t}=items[0],pieces=Array.from({length:Number(k[0])},()=>scaled(t,div(one,k)));
+    commit(board.map((a,j)=>j===side?[...a.slice(0,i),...pieces,...a.slice(i+1)]:a),'Разделили один груз на равные части.');
+  }catch(e){fail(e.message);}
+}
+function isolated(){
+  const [a,b]=board.map(flat),unit=v=>v.findIndex((r,i)=>i<2&&r[0]===1n&&r[1]===1n&&v.every((q,j)=>i===j||!nonzero(q)));
+  for(const [v,c] of [[a,b],[b,a]]){const i=unit(v);if(i>=0&&isConst(c))return {i,r:c[2]};}
+  return null;
+}
+function verify(showProof){
+  const start=classify(original),now=classify(board);
+  if(start.key!==now.key)return fail('Текущее уравнение имеет другое множество решений. Проверь историю преобразований.');
+  const answer=isolated();
+  if(showProof){
+    if(!answer&&start.pivot!==undefined)return fail('Сначала оставь одну неизвестную отдельно.');
+    if(answer){
+      const w=[zero,zero,one];w[answer.i]=answer.r;
+      const symbol=answer.i?'y':'x';
+      proof='<p>Исходное уравнение: '+equation(original)+'</p><p>Подставляем '+symbol+' = '+frac(answer.r)+': '+original.map(a=>frac(evaluate(flat(a),w))).join(' = ')+'</p>';
+    }else if(start.key==='all'||start.key==='none')proof='<p>После приведения подобных: '+frac(flat(board[0])[2])+' = '+frac(flat(board[1])[2])+'. '+(start.key==='all'?'Подходит любое значение.':'Решений нет.')+'</p>';
+    $('reflectionLabel').textContent='Как проверить ответ подстановкой?';
+  }
+  if(mode==='error'||answer||(start.pivot===undefined&&board.every(a=>a.every(t=>!t.items)&&isConst(flat(a))))){
+    if(!shortMode()){progress.solved[source]=true;persist();}
+    setNote(start.key==='none'?'Верно. Уравнение не имеет решений.':start.key==='all'?'Верно. Равенство выполняется при любом значении.':'Верно. Равносильность исходному условию сохранена.','good');
+  }else setNote('Шаг равносилен исходному. Продолжи, пока неизвестная не останется отдельно.','good');
+  draw();
+}
+
+let drag=null,suppressClick=false;
+document.addEventListener('pointerdown',e=>{
+  const button=e.target.closest('[data-tile]');
+  if(!button||e.button!==0)return;
+  drag={id:button.dataset.tile,button,pointer:e.pointerId,x:e.clientX,y:e.clientY,ghost:null};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag||drag.pointer!==e.pointerId)return;
+  if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+  if(!drag.ghost){
+    drag.ghost=drag.button.cloneNode(true);drag.ghost.classList.add('ghost');
+    drag.ghost.setAttribute('aria-hidden','true');document.body.append(drag.ghost);
+  }
+  drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+});
+function clearDrag(){drag?.ghost?.remove();drag=null;}
+document.addEventListener('pointercancel',clearDrag);
+document.addEventListener('pointerup',e=>{
+  if(!drag||drag.pointer!==e.pointerId)return;
+  const {id,ghost}=drag;clearDrag();if(!ghost)return;
+  suppressClick=true;setTimeout(()=>{suppressClick=false;},0);
+  const target=document.elementFromPoint(e.clientX,e.clientY),pan=target?.closest('[data-pan]');
+  if(id.startsWith('p')){if(pan)appendTo(+pan.dataset.pan,palette[+id.slice(1)]);return;}
+  const [side,i]=id.split(':').map(Number),item={side,i,t:board[side][i]};
+  if(!item.t)return;
+  if(target?.closest('[data-trash]'))removeTiles([item]);
+  else if(pan)requestMove(item,+pan.dataset.pan);
+});
+document.addEventListener('click',e=>{
+  if(suppressClick){e.preventDefault();e.stopImmediatePropagation();return;}
+  const target=e.target.closest('button');
+  if(!target){const pan=e.target.closest('[data-pan]');if(pan)destination(+pan.dataset.pan);return;}
+  const {tile:id,dest,history:step}=target.dataset;
+  if(id){if(id.startsWith('p')){paletteChoice=+id.slice(1);picked.clear();}else if(picked.has(id))picked.delete(id);else picked.add(id);draw();}
+  else if(dest!==undefined)destination(+dest);
+  else if(step!==undefined)go(+step);
+},true);
+$('same').onclick=()=>transfer(false);$('flip').onclick=()=>transfer(true);
+$('customAdd').onclick=()=>{try{if(palette.length>=70)throw Error('На панели достигнут предел грузов.');palette.push(tile(2,number($('custom').value)));paletteChoice=palette.length-1;picked.clear();setNote('Груз создан. Выбери чашу.');draw();}catch(e){fail(e.message);}};
+$('setValues').onclick=()=>{try{const x=number($('valueX').value),y=number($('valueY').value);xValue=x;yValue=y;setNote('Значения переменных обновлены.');draw();}catch(e){fail(e.message);}};
+$('remove').onclick=()=>removeTiles(selected());
+$('addBoth').onclick=()=>symmetric(1);$('subBoth').onclick=()=>symmetric(-1);
+$('multiply').onclick=()=>operation(false);$('divide').onclick=()=>operation(true);
+$('split').onclick=split;$('combine').onclick=combine;$('cancelPairs').onclick=cancellation;
+$('expand').onclick=()=>{const items=selected();const next=board.map((a,j)=>a.flatMap((t,i)=>!items.length||items.some(e=>e.side===j&&e.i===i)?expand(t):[t]));if(next.flat().length>220)return fail('Раскрывай скобки по одной.');commit(next,'Раскрыли скобки.','Множитель применили к каждому слагаемому внутри скобок.');};
+$('simplify').onclick=()=>commit(board.map(a=>compact(flat(a))),'Привели подобные слагаемые на обеих чашах.');
+$('undo').onclick=()=>go(cursor-1);$('redo').onclick=()=>go(cursor+1);
+$('reset').onclick=()=>init(source);$('check').onclick=()=>verify(false);$('substitute').onclick=()=>verify(true);
+$('hint').onclick=()=>{
+  const questions=['Что мешает оставить неизвестную отдельно? Сравни переменные и постоянные слагаемые на чашах.','Какое действие будет обратным? Чтобы убрать слагаемое, прибавь противоположное.','Что нужно сделать с другой частью уравнения? Проверь, что действие выполнено с обеих сторон.','Попробуй выполнить действие на весах. Когда останется kx = b, раздели обе части на k.'];
+  setNote(questions[Math.min(hints++,questions.length-1)]);draw();
+};
+$('edit').onclick=()=>{$('editText').value=source;$('editError').textContent='';$('editDialog').showModal();};
+$('closeEdit').onclick=()=>$('editDialog').close();
+$('editForm').onsubmit=e=>{e.preventDefault();try{init($('editText').value);$('editDialog').close();}catch(err){$('editError').textContent=err.message;}};
+function examples(){
+  $('example').replaceChildren(...levels[level].slice(1).map((text,j)=>new Option('Пример '+(j+1),text)));
+}
+$('level').replaceChildren(...levels.map(([name],j)=>new Option((j+1)+'. '+name,j)));
+$('level').value=level;$('level').onchange=()=>{level=+$('level').value;examples();init($('example').value);};
+$('example').onchange=()=>init($('example').value);
+$('generate').onclick=()=>init(generated(level));
+$('mode').onchange=()=>{
+  mode=$('mode').value;
+  $('guide').textContent={
+    learn:'Попробуй убрать груз с одной чаши и сравни с таким же действием на обеих.',
+    solve:'Сохраняй равносильность и оставь неизвестную отдельно.',
+    free:'Задай x и y, затем сравни значения двух выражений.',
+    error:'Восстанови равносильность после ошибочного действия.',
+    teacher:'Нажми «Изменить условие», чтобы ввести своё уравнение и выбрать значения переменных.'
+  }[mode];
+  init(mode==='free'?'2x+3=9':source);
+  if(mode==='teacher')$('edit').click();
+};
+$('guide').textContent='Попробуй убрать груз с одной чаши и сравни с таким же действием на обеих.';
+examples();init('2x+3=11');
+</script>
+</html>
