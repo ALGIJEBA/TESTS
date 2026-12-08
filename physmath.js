@@ -18,7 +18,19 @@ if(!level){portal.append(el('p',kind==='labs'?'Меняй параметры и 
 const filters=el('nav',null,'pm-filter');filters.setAttribute('aria-label','Предмет');for(const s of ['math','physics']){const a=link(subjectCatalog[s].title,url(kind,level,s));a.setAttribute('aria-current',s===subject?'page':'false');filters.append(a);}portal.append(filters);
 if(!subject||!subjectCatalog[subject]){const grid=el('div',null,'cards');for(const s of ['math','physics']){const card=el('div',null,'card');card.append(el('h3',subjectCatalog[s].title),link('Открыть',url(kind,level,s),'button'));grid.append(card);}portal.append(grid);showPageOriginal(portal.id);return;}
 portal.append(el('h2',subjectCatalog[subject].title));const grid=el('div',null,'cards');portal.append(grid);
-if(kind==='labs'){grid.append(...labs(subject,level));if(level==='ЕГЭ'&&subject==='math')stereo(grid);if(!grid.children.length)empty(grid);}
+if(kind==='labs'){
+ const cards=labs(subject,level);
+ if(subject==='math'&&['5','6','7','8'].includes(String(level))){
+  const existing=cards.findIndex(card=>card.querySelector('h3')?.textContent==='Лаборатория линейных уравнений');
+  const balance=el('div',null,'card');
+  balance.append(el('h3','Равновесие уравнений'),el('p','Перетаскивай грузы, сохраняй равновесие и проверяй преобразования.'),link('Открыть лабораторию','./equation-balance.html','button'));
+  if(existing>=0)cards[existing]=balance;
+  else cards.unshift(balance);
+ }
+ grid.append(...cards);
+ if(level==='ЕГЭ'&&subject==='math')stereo(grid);
+ if(!grid.children.length)empty(grid);
+}
 else{const topics=(level==='ОГЭ'||level==='ЕГЭ')?examTopics(subject,level):subjectCatalog[subject].topics.filter(t=>t.grades.includes(Number(level)));const unique=new Set();for(const topic of topics){const key=topic.extra===undefined?'page:'+topic.page:'extra:'+topic.extra;if(unique.has(key))continue;unique.add(key);const card=el('div',null,'card');card.append(el('h3',topic.name),el('p','Короткая теория, тест и разбор ответов.'));const b=el('button','Теория и тест','button');b.type='button';b.onclick=()=>{renderCatalog(subject,level==='ОГЭ'?9:level==='ЕГЭ'?11:Number(level),topic);const r=document.getElementById(subject);r.prepend(link('К списку тем',url(kind,level,subject),'button'));};card.append(b);grid.append(card);}if(!grid.children.length)empty(grid);}
 showPageOriginal(portal.id);
 }
