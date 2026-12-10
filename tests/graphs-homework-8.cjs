@@ -4,7 +4,13 @@ const ctx={grade8FunctionsIndex:42,document:{createElement:()=>({})},theoryPanel
 vm.createContext(ctx);vm.runInContext(fs.readFileSync('graphs-homework-8.js','utf8'),ctx);
 assert.equal(ctx.theoryPanel({extra:7}).children.length,0);
 const panel=ctx.theoryPanel({extra:42}),hw=panel.children[0];assert.equal(calls,2);assert.equal(hw.id,'graphs-homework-8');
-assert.equal((hw.innerHTML.match(/<article /g)||[]).length,3);
+assert.equal((hw.innerHTML.match(/<article /g)||[]).length,4);
 for(const text of ['y = x + 1','y = 2x','y = −x + 3','y = 2x − 2','y = x + 3','5 рублей','6 страниц','не соединяй'])assert(hw.innerHTML.includes(text));
+assert(hw.innerHTML.includes('id="square-root-preparation"'));
+for(const text of ['(0; 0), (1; 1), (4; 2), (9; 3), (16; 4)','x = 25','арифметический квадратный корень','1², 2², 3², 4²','будет ли график этой зависимости прямой'])assert(hw.innerHTML.includes(text));
+const preparation=hw.innerHTML.split('id="square-root-preparation"')[1];
+assert.equal((preparation.match(/<li>/g)||[]).length,4);
+assert.equal((preparation.match(/<td>\?<\/td>/g)||[]).length,4);
+assert(!/x = 25[^<]*5|Ответ:|Решение:/.test(preparation));
 assert(!/fetch|doPost|endpoint|extraTests\.push/.test(fs.readFileSync('graphs-homework-8.js','utf8')));
-console.log('Homework: correct topic, three cards, discrete domain, existing panel preserved');
+console.log('Homework: correct topic, original homework and square-root preparation, discrete domain, existing panel preserved');
