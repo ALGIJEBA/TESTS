@@ -1,0 +1,16 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const expected=[[-2,0],[0,2],[-2,6],[0,8],[-2,9],[-2,12],[-1,11],[1,11],[2,12],[2,9],[0,8],[2,6],[5,5],[5,0],[7,6],[6,0]];
+const tests=[{title:'Линейные функции: графики и системы',questions:[{answer:'unchanged'}]},{title:'Другая тема'}];
+const context=vm.createContext({extraTests:tests,lessonHTML:i=>'original-'+i});
+vm.runInContext(fs.readFileSync('coordinates-homework-7.js','utf8'),context);
+const html=context.lessonHTML(0),{JSDOM}=require('jsdom'),d=new JSDOM(html).window.document;
+assert.equal(context.lessonHTML(1),'original-1');assert(html.startsWith('original-0'));
+const cards=d.querySelectorAll('article');assert.equal(cards.length,2);
+assert.deepEqual([...cards[0].querySelector('ol').children].map(li=>li.textContent),expected.map(p=>'('+p.join('; ')+')'));
+assert(cards[0].textContent.includes('(-1; 10), (1; 10), (0; 9)'));assert(cards[0].textContent.includes('не соединяя'));
+for(const p of ['A(−3; 2)','B(5; 2)','C(5; 7)','D(−3; 7)'])assert(cards[1].textContent.includes(p));
+assert.equal(cards[1].querySelectorAll('li').length,5);
+assert(!html.includes('<svg'));assert(!html.includes('Софья'));assert(!html.includes('Вера'));
+assert.equal(tests[0].questions[0].answer,'unchanged');
+const index=fs.readFileSync('index.html','utf8');assert(index.indexOf('coordinates-homework-7.js')>index.indexOf('linear-functions-7.js'));assert(index.indexOf('coordinates-homework-7.js')<index.indexOf('<script src="physmath.js'));
+console.log('Coordinates homework: exact ordered conditions, separate extra points, rectangle tasks, scoped lesson and unchanged test data passed');
