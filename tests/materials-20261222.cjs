@@ -12,6 +12,8 @@ assert.equal(eight.querySelector('[data-dec22-homework8]').children.length,9);
 assert.equal(eight.querySelector('[data-dec22-equations]').children.length,4);
 assert.equal(ten.querySelector('[data-dec22-homework10]').children.length,2);
 assert.equal(ten.querySelectorAll('svg').length,2);
+assert(![...ten.querySelectorAll('.dec22-card h4')].some(h=>h.textContent.includes('Алгоритм решения')));
+assert(!/[?？]/.test(ten.querySelector('[data-dec22-homework10]').textContent));
 const fractions=node=>Array.from(node.querySelectorAll('.dec22-fraction'),n=>Array.from(n.children,c=>c.textContent).join('/'));
 assert.deepEqual(fractions(seven.querySelector('[data-dec22-homework7]')),['3x/2','2y/3','x/2','2y/3','x/2','x/3','x/2','x/3']);
 assert.deepEqual(fractions(eight.querySelector('[data-dec22-homework8]')),['x²−49/x+7','3x²−12x/6x','x²−10x+25/x²−25','3x+2/x−3','x−5/x−3','2/x+2','3/x−2','x/x²−16','2/x−4','x²−16/x+4','3/x−4','x²−9/x−3','x+3/2','x/x−2','4/x²−4','x²−4/x²+2x+4']);
