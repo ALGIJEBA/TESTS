@@ -12,7 +12,14 @@ home.replaceChildren();const hero=el('div',null,'pm-hero');hero.innerHTML='<p cl
 const bottom=el('div',null,'pm-footer');bottom.append(el('span','PHYS&MATH · Понимание начинается с интереса'),link('Как пользоваться','#pm/help'));home.append(bottom);
 function empty(root){const n=el('div',null,'pm-empty');n.append(el('h3','Скоро будет'),el('p','Материалы для этого раздела появятся здесь.'));root.append(n);}
 function labs(subject,level){const grades=level==='ЕГЭ'?[10,11]:[level==='ОГЭ'?9:Number(level)];const found=new Map();for(const grade of grades){renderCatalog(subject,grade);const r=document.getElementById(subject);for(const card of r.querySelectorAll('.learning-labs .card')){const name=card.querySelector('h3')?.textContent||'';if(/стереометр|3D-конструктор/.test(name))continue;if(!found.has(name))found.set(name,card);}}return [...found.values()];}
-function stereo(root){const c=el('div',null,'card');c.append(el('h3','Построение стереометрических фигур'),el('p','Пространственные фигуры, сечения, прямые и плоскости. Свободные построения в системе XYZ.'),link('3D-конструктор','./stereometry/index.html','button'),link('Свободное построение','./stereometry/free.html','button'));c.lastChild.style.marginTop='12px';root.append(c);}
+function stereo(root) {
+ const card=el('div',null,'card');
+ const constructors=el('div',null,'pm-filter');
+ constructors.style.margin='14px 0 0';
+ constructors.append(link('3D-конструктор','./stereometry/index.html'),link('Свободное построение','./stereometry/free.html'));
+ card.append(el('h3','Стереометрия ЕГЭ. Что построить?'),el('p','Десять задач с построениями на 3D-модели, переходом к плоскому чертежу и пошаговым разбором.'),link('Открыть тренажёр','./stereometry/ege.html','button'),constructors);
+ root.append(card);
+}
 function route(){if(!location.hash.startsWith('#pm/'))return;const [,kind='home',level,subject]=decodeURIComponent(location.hash.slice(1)).split('/');header.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash===url(kind)?'page':'false'));if(kind==='home'){showPageOriginal('home');return;}portal.replaceChildren();const crumbs=el('nav',null,'breadcrumbs');crumbs.append(link('Главная','#pm/home','button'));if(kind==='help'){showPage('instructions');return;}const label=kind==='labs'?'Лаборатория':'Тесты';crumbs.append(link(label,url(kind),'button'));portal.append(crumbs,el('h1',level?label+' · '+(/^[5-9]$|^1[01]$/.test(level)?level+' класс':level):label));
 if(!level){portal.append(el('p',kind==='labs'?'Меняй параметры и наблюдай, как работают законы.':'Выбирай тему, повторяй теорию и проверяй знания.'));levels(kind,portal);showPageOriginal(portal.id);return;}
 const filters=el('nav',null,'pm-filter');filters.setAttribute('aria-label','Предмет');for(const s of ['math','physics']){const a=link(subjectCatalog[s].title,url(kind,level,s));a.setAttribute('aria-current',s===subject?'page':'false');filters.append(a);}portal.append(filters);

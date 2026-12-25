@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Десять задач профильного ЕГЭ по стереометрии с интерактивными построениями и плоскими чертежами.">
+  <title>Стереометрия ЕГЭ. Что построить? · PHYS&amp;MATH</title>
+  <link rel="stylesheet" href="../physmath.css?v=4">
+  <link rel="stylesheet" href="./ege.css">
+  <script type="module" src="./ege.js"></script>
+</head>
+<body class="stereo-ege">
+  <header class="topbar">
+    <a class="logo" href="../index.html#pm/home">PHYS&amp;MATH</a>
+    <a class="back-link" href="../index.html#pm/labs/ЕГЭ/math"><span aria-hidden="true">←</span> Лаборатория ЕГЭ</a>
+  </header>
+  <main class="lab-wrap">
+    <div class="intro">
+      <div>
+        <p class="subject">Профильная математика · ЕГЭ</p>
+        <h1>Стереометрия ЕГЭ<span class="title-dot">.</span> Что построить?</h1>
+        <p>Найди первое построение и разверни фигуру в плоскость, где можно решить задачу.</p>
+      </div>
+      <button id="progress" class="progress-button" type="button"><strong id="progress-count">0 из 10</strong><span>Прогресс</span></button>
+    </div>
+    <nav id="task-list" class="task-list" aria-label="Задачи лаборатории"></nav>
+    <div class="workspace">
+      <section class="drawing" aria-labelledby="drawing-title">
+        <div class="drawing-head">
+          <div><h2 id="drawing-title">Чертёж</h2><p id="model-name"></p></div>
+          <div class="segmented" aria-label="Вид чертежа">
+            <button type="button" id="model-view" aria-pressed="true">3D</button>
+            <button type="button" id="plane-view" aria-pressed="false" disabled>Вид в плоскости</button>
+          </div>
+        </div>
+        <div class="stage">
+          <p id="mode-label" class="mode-label">Пространственная модель</p>
+          <canvas id="drawing" tabindex="0" aria-label="Интерактивный чертёж. Стрелки вращают модель, плюс и минус меняют масштаб. Точки также можно выбирать в списках."></canvas>
+          <div class="zoom-controls" aria-label="Масштаб">
+            <button id="zoom-in" class="icon-button" type="button" aria-label="Приблизить">+</button>
+            <button id="zoom-out" class="icon-button" type="button" aria-label="Отдалить">−</button>
+          </div>
+        </div>
+        <div class="drawing-controls">
+          <button type="button" class="quiet" id="view-top">Вид сверху</button>
+          <button type="button" class="quiet" id="opacity" aria-pressed="true">Прозрачные грани</button>
+          <button type="button" class="quiet" id="reset-view">Сбросить вид</button>
+          <label id="plane-select-wrap" hidden>Чертёж <select id="plane-select"></select></label>
+        </div>
+        <div id="drawing-legend" class="drawing-legend">
+          <span><i class="swatch hidden-edge" aria-hidden="true"></i>Скрытое ребро</span>
+          <span><i class="swatch extended" aria-hidden="true"></i>Продолжение прямой</span>
+        </div>
+        <div id="lengths" class="lengths" hidden></div>
+      </section>
+      <div class="lesson">
+        <section class="problem" aria-labelledby="problem-title">
+          <div class="task-meta"><span id="task-index"></span><span id="task-mode"></span></div>
+          <h2 id="problem-title" tabindex="-1"></h2>
+          <p id="problem-given"></p>
+          <p id="problem-a"></p>
+          <p id="problem-b"></p>
+          <div id="parameters" hidden></div>
+        </section>
+        <section class="step-panel" aria-labelledby="step-title">
+          <div id="steps" class="steps" aria-label="Ход решения"></div>
+          <h3 id="step-title" tabindex="-1"></h3>
+          <div id="interaction"></div>
+          <div id="feedback" class="feedback" aria-live="polite" hidden></div>
+          <div class="help-row">
+            <button type="button" id="hint" class="text-button">Не вижу, с чего начать</button>
+            <button type="button" id="own-answer" class="text-button" hidden>Перейти к своему решению</button>
+          </div>
+          <div id="hint-text" class="hint-text" aria-live="polite" hidden></div>
+        </section>
+        <section id="review" class="review" aria-labelledby="review-title" hidden></section>
+        <div class="task-navigation">
+          <button type="button" id="previous" class="quiet">← Предыдущая</button>
+          <button type="button" id="next" class="quiet">Следующая →</button>
+        </div>
+      </div>
+    </div>
+    <details class="sources"><summary>Источники задач</summary><ol id="sources-list"></ol></details>
+  </main>
+  <dialog id="report" aria-labelledby="report-title">
+    <div class="dialog-head"><h2 id="report-title">Мой прогресс</h2><button class="icon-button" id="close-report" type="button" aria-label="Закрыть">×</button></div>
+    <div id="report-content"></div>
+  </dialog>
+  <noscript><p class="noscript">Для работы с трёхмерным чертежом включи JavaScript в браузере.</p></noscript>
+</body>
+</html>
