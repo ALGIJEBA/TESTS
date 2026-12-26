@@ -1,4 +1,4 @@
-import { sub, mul, dot, cross, unit, plane, signed, mean, edgesOf, sectionOf } from './ege-geometry.js';
+import { add, sub, mul, dot, cross, unit, plane, signed, mean, edgesOf, sectionOf } from './ege-geometry.js';
 
 const colors = { ink: '#211a51', violet: '#6250da', face: '#d9d2fa', edge: '#645c8d', height: '#137f78', amber: '#a75912' };
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -113,6 +113,10 @@ export class Drawing {
     const x = event.clientX - rect.left, y = event.clientY - rect.top;
     const point = this.hitPoint(x, y);
     if (point) { this.onPick({ point }); return; }
+    if (this.scene.pickEdges) {
+      const hit = this.edgeTargets?.map(target => ({ ...target, d: distanceToSegment({ x, y }, ...target.points) })).filter(target => target.d < 9).sort((a, b) => a.d - b.d)[0];
+      if (hit) { this.onPick({ edge: hit.edge }); return; }
+    }
     const face = this.faceTargets?.find(target => contains(target.points, { x, y }));
     if (face) this.onPick({ face: face.index });
   }
@@ -138,17 +142,21 @@ export class Drawing {
     const { p } = model;
     const layers = scene.layers.filter(Boolean);
     const names = new Set(model.initial);
-    const lines = [], polygons = [], angles = [];
+    const lines = [], polygons = [], angles = [], curves = [];
     for (const layer of layers) {
       layer.points.forEach(id => names.add(id));
       layer.lines.forEach(([a, b, style]) => lines.push([p[a], p[b], style]));
-      layer.faces.forEach(ids => polygons.push(ids.map(id => p[id])));
+      layer.faces.forEach(face => {
+        const ids = Array.isArray(face) ? face : face.ids;
+        polygons.push({ points: ids.map(id => p[id]), color: face.color });
+      });
       angles.push(...layer.angles);
+      curves.push(...(layer.curves ?? []));
     }
     if (scene.highlight?.every(id => p[id])) lines.push([...scene.highlight.map(id => p[id]), 'height']);
     if (scene.preview?.marks) lines.push(...scene.preview.marks.map(([a, b, style]) => [a, b, style === 'extension' ? 'try-extension' : 'try']));
-    if (scene.preview?.polygon) polygons.push(scene.preview.polygon);
-    if (scene.slideSurface) polygons.push(sectionOf(model, scene.slideSurface));
+    if (scene.preview?.polygon) polygons.push({ points: scene.preview.polygon });
+    if (scene.slideSurface) polygons.push({ points: sectionOf(model, scene.slideSurface) });
 
     const frame = scene.frame?.map(id => p[id]);
     const flat = frame && plane(...frame.slice(0, 3));
@@ -156,7 +164,11 @@ export class Drawing {
     const right = flat ? unit(sub(frame[1], frame[0])) : [Math.cos(this.yaw), Math.sin(this.yaw), 0];
     const towards = flat ? flat.normal : [Math.sin(this.yaw) * Math.cos(this.elevation), -Math.cos(this.yaw) * Math.cos(this.elevation), Math.sin(this.elevation)];
     const up = cross(towards, right);
-    const fitPoints = flat ? frame : [...names].map(id => p[id]).concat(lines.flatMap(([a, b]) => [a, b]), scene.preview?.point ? [scene.preview.point] : []);
+    const solids = model.solids ?? [];
+    const roundExtents = solid => solid.shape === 'sphere'
+      ? [right, up].flatMap(axis => [-1, 1].map(side => add(solid.center, mul(axis, side * solid.r))))
+      : solidBounds(solid);
+    const fitPoints = flat ? frame : [...names].map(id => p[id]).concat(lines.flatMap(([a, b]) => [a, b]), solids.flatMap(roundExtents), scene.preview?.point ? [scene.preview.point] : []);
     const raw = point => [dot(point, right), dot(point, up)];
     const extents = fitPoints.map(raw);
     const span = i => [Math.min(...extents.map(v => v[i])), Math.max(...extents.map(v => v[i]))];
@@ -173,10 +185,14 @@ export class Drawing {
     const faces = model.faces.map((ids, index) => {
       const points = ids.map(id => p[id]);
       const surface = plane(...points.slice(0, 3));
-      const outward = dot(sub(center, surface.origin), surface.normal) > 0 ? mul(surface.normal, -1) : surface.normal;
+      const flip = dot(sub(center, surface.origin), surface.normal) > 0;
+      const outward = flip !== Boolean(model.innerFaces?.includes(index)) ? mul(surface.normal, -1) : surface.normal;
       return { ids, index, points, facing: dot(outward, towards) > 1e-6, depth: dot(mean(points), towards) };
     }).sort((a, b) => a.depth - b.depth);
     if (!flat) {
+      for (const solid of solids.slice().sort((a, b) => dot(a.center, towards) - dot(b.center, towards))) {
+        drawSolid(ctx, solid, screen, towards, scale, this.transparent);
+      }
       for (const face of faces) {
         if (face.facing) edgesOf([face.ids]).forEach(edge => visibleEdges.add(edgeKey(edge)));
         if (this.transparent || face.facing) {
@@ -184,26 +200,30 @@ export class Drawing {
         }
       }
     }
-    this.faceTargets = faces.slice().reverse().filter(face => face.facing || (flat && face.points.every(inPlane))).map(face => ({ index: face.index, points: face.points.map(screen) }));
+    this.faceTargets = faces.slice().reverse().filter(face => flat ? face.points.every(inPlane) : face.facing).map(face => ({ index: face.index, points: face.points.map(screen) }));
     if (scene.face !== undefined) {
       const face = model.faces[scene.face]?.map(id => p[id]);
       if (face?.every(inPlane)) drawPolygon(ctx, face.map(screen), colors.violet, 0.19);
     }
-    const outline = edgesOf([...(flat ? model.faces.filter(ids => ids.every(id => inPlane(p[id]))) : model.faces)]);
+    const outline = model.edges.filter(edge => edge.every(id => inPlane(p[id])));
+    this.edgeTargets = [];
     for (const edge of outline) {
       const visible = flat || visibleEdges.has(edgeKey(edge));
-      drawLine(ctx, ...edge.map(id => screen(p[id])), colors.edge, visible ? 2 : 1.35, visible ? [] : [5, 5], visible ? 0.75 : 0.52);
+      const points = edge.map(id => screen(p[id]));
+      drawLine(ctx, ...points, colors.edge, visible ? 2 : 1.35, visible ? [] : [5, 5], visible ? 0.75 : 0.52);
+      if (scene.pickEdges && (visible || this.transparent)) this.edgeTargets.push({ edge, points });
     }
-    if (flat) {
-      for (const [a, b] of model.edges) {
-        if (inPlane(p[a]) && inPlane(p[b])) drawLine(ctx, screen(p[a]), screen(p[b]), colors.edge, 1.45, [], 0.6);
-      }
-    }
-    for (const points of polygons) {
+    for (const { points, color = colors.violet } of polygons) {
       if (points.length < 3 || !points.every(inPlane)) continue;
       const poly = points.map(screen);
-      drawPolygon(ctx, poly, colors.violet, 0.14);
-      poly.forEach((point, i) => drawLine(ctx, point, poly[(i + 1) % poly.length], colors.violet, 2.1, [], 0.9));
+      drawPolygon(ctx, poly, color, 0.14);
+      poly.forEach((point, i) => drawLine(ctx, point, poly[(i + 1) % poly.length], color, 2.1, [], 0.9));
+    }
+    for (const curve of curves) {
+      if (!curve.points.every(inPlane)) continue;
+      const points = curve.points.map(screen);
+      if (curve.fill) drawPolygon(ctx, points, curve.fill, 0.17);
+      drawPath(ctx, points, curve.color ?? colors.violet, curve.width ?? 2.5, curve.dash, curve.closed);
     }
     for (const [a, b, type] of lines) {
       if (!inPlane(a) || !inPlane(b)) continue;
@@ -243,6 +263,90 @@ export class Drawing {
 }
 
 const edgeKey = edge => edge.slice().sort().join(':');
+
+function distanceToSegment(point, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const t = clamp(((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+  return hypot(point, { x: a.x + dx * t, y: a.y + dy * t });
+}
+
+export function ring(center, r, start = 0, end = 2 * Math.PI, axes = [[1, 0, 0], [0, 1, 0]]) {
+  const count = Math.max(10, Math.ceil(Math.abs(end - start) * 9));
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const t = start + (end - start) * i / count;
+    return add(center, add(mul(axes[0], r * Math.cos(t)), mul(axes[1], r * Math.sin(t))));
+  });
+}
+
+function solidBounds({ shape, center, r, h }) {
+  const cap = add(center, [0, 0, h]);
+  return ring(center, r).concat(shape === 'cylinder' ? ring(cap, r) : [cap]);
+}
+
+function hull(points) {
+  const sorted = points.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+  const half = list => {
+    const result = [];
+    for (const point of list) {
+      while (result.length >= 2) {
+        const [a, b] = result.slice(-2);
+        if ((b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x) > 1e-7) break;
+        result.pop();
+      }
+      result.push(point);
+    }
+    return result.slice(0, -1);
+  };
+  return half(sorted).concat(half(sorted.reverse()));
+}
+
+function drawSolid(ctx, solid, screen, towards, scale, transparent) {
+  const { shape, center, r, h, color = colors.edge } = solid;
+  if (shape === 'sphere') {
+    const p = screen(center), size = r * scale;
+    const gradient = ctx.createRadialGradient(p.x - size * 0.32, p.y - size * 0.33, size * 0.04, p.x, p.y, size);
+    gradient.addColorStop(0, transparent ? '#ffffff28' : '#f8f6ffdf');
+    gradient.addColorStop(1, transparent ? '#ac9de451' : '#baaaeebf');
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+    ctx.fillStyle = gradient;
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    return;
+  }
+  const cap = add(center, [0, 0, h]);
+  const silhouette = hull(solidBounds(solid).map(screen));
+  if (silhouette.length >= 3) {
+    drawPolygon(ctx, silhouette, solid.fill ?? '#c0b3f2', transparent ? 0.19 : 0.61);
+    drawPath(ctx, silhouette, color, 1.7, [], true);
+  }
+  const yaw = Math.atan2(towards[1], towards[0]);
+  const rims = shape === 'cylinder' ? [center, cap] : [center];
+  rims.forEach((loc, i) => {
+    const complete = i ? towards[2] > 0 : towards[2] < 0;
+    if (complete) { drawPath(ctx, ring(loc, r).map(screen), color, 1.6, [], true); return; }
+    drawPath(ctx, ring(loc, r, yaw - Math.PI / 2, yaw + Math.PI / 2).map(screen), color, 1.6);
+    if (transparent && Math.abs(towards[2]) < 0.999) drawPath(ctx, ring(loc, r, yaw + Math.PI / 2, yaw + 3 * Math.PI / 2).map(screen), color, 1.2, [5, 5]);
+  });
+}
+
+function drawPath(ctx, points, color, width, dash = [], closed = false) {
+  if (!points.length) return;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  points.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+  if (closed) ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+}
 
 function contains(points, p) {
   let inside = false;

@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Десять задач профильного ЕГЭ по стереометрии с интерактивными построениями и плоскими чертежами.">
+  <meta name="description" content="Стереометрия профильного ЕГЭ. Двадцать задач с кратким ответом и десять с доказательством на интерактивных 3D-моделях.">
   <title>Стереометрия ЕГЭ. Что построить? · PHYS&amp;MATH</title>
   <link rel="stylesheet" href="../physmath.css?v=4">
-  <link rel="stylesheet" href="./ege.css">
-  <script type="module" src="./ege.js"></script>
+  <link rel="stylesheet" href="./ege.css?v=2">
+  <script type="module" src="./ege.js?v=2"></script>
+  <script type="module" src="./ege-tabs.js"></script>
 </head>
 <body class="stereo-ege">
   <header class="topbar">
@@ -21,8 +22,86 @@
         <h1>Стереометрия ЕГЭ<span class="title-dot">.</span> Что построить?</h1>
         <p>Найди первое построение и разверни фигуру в плоскость, где можно решить задачу.</p>
       </div>
-      <button id="progress" class="progress-button" type="button"><strong id="progress-count">0 из 10</strong><span>Прогресс</span></button>
+      <button id="short-progress" class="progress-button" type="button" hidden><strong id="short-progress-count">0 из 20</strong><span>Прогресс</span></button>
+      <button id="progress" class="progress-button" type="button" hidden><strong id="progress-count">0 из 10</strong><span>Прогресс</span></button>
     </div>
+    <nav class="exam-parts" aria-label="Части ЕГЭ">
+      <a id="part-one-link" href="#part-1">Часть 1 · № 3</a>
+      <a id="part-two-link" href="#part-2">Часть 2 · № 14</a>
+    </nav>
+    <section id="short-part" aria-label="Стереометрия с кратким ответом" hidden>
+      <div class="short-navigation">
+        <div class="short-tools">
+          <div class="segmented" aria-label="Режим работы">
+            <button type="button" id="short-study">Тренировка</button>
+            <button type="button" id="short-check">Проверка</button>
+          </div>
+          <label for="short-group">Тема</label>
+          <select id="short-group"></select>
+        </div>
+        <nav id="short-task-list" class="task-list short-task-list" aria-label="Задачи выбранной темы"></nav>
+      </div>
+      <div class="workspace">
+        <section class="drawing" aria-labelledby="short-drawing-title">
+          <div class="drawing-head">
+            <div><h2 id="short-drawing-title">Чертёж</h2><p id="short-model-name"></p></div>
+            <div class="segmented" aria-label="Вид чертежа">
+              <button type="button" id="short-model-view" aria-pressed="true">3D</button>
+              <button type="button" id="short-flat-view" aria-pressed="false" disabled>Вид в плоскости</button>
+            </div>
+          </div>
+          <div class="stage">
+            <p id="short-mode-label" class="mode-label">Перетащи, чтобы повернуть</p>
+            <canvas id="short-drawing" tabindex="0" aria-label="Чертёж. Перетаскивание и стрелки вращают модель. Касание выделяет точки, рёбра или грани."></canvas>
+            <div class="zoom-controls" aria-label="Масштаб">
+              <button id="short-zoom-in" class="icon-button" type="button" aria-label="Приблизить">+</button>
+              <button id="short-zoom-out" class="icon-button" type="button" aria-label="Отдалить">−</button>
+            </div>
+          </div>
+          <div class="drawing-controls">
+            <button type="button" class="quiet" id="short-top">Вид сверху</button>
+            <button type="button" class="quiet" id="short-opacity" aria-pressed="true">Прозрачные грани</button>
+            <button type="button" class="quiet" id="short-reset-view">Сбросить вид</button>
+            <label id="short-plane-wrap" hidden>Чертёж <select id="short-plane" aria-label="Плоский чертёж"></select></label>
+          </div>
+          <div class="short-inspect">
+            <label for="short-highlight">Выделить</label>
+            <select id="short-highlight"><option value="">Ребро или грань</option></select>
+          </div>
+        </section>
+        <div class="lesson">
+          <section class="problem" aria-labelledby="short-problem-title">
+            <div class="task-meta"><span id="short-task-index"></span></div>
+            <h2 id="short-problem-title" tabindex="-1"></h2>
+            <p id="short-given"></p>
+            <p id="short-question"></p>
+            <form id="short-answer-form" class="short-answer-form" novalidate>
+              <label for="short-answer">Ответ <span id="short-degree" hidden>в градусах</span></label>
+              <div class="short-answer-row">
+                <input id="short-answer" type="text" inputmode="decimal" maxlength="28" autocomplete="off" placeholder="Число">
+                <button id="short-submit" class="primary" type="submit">Проверить ответ</button>
+              </div>
+            </form>
+            <div class="feedback" id="short-answer-feedback" role="status" hidden></div>
+            <div class="form-actions" id="short-after-answer"></div>
+          </section>
+          <section class="step-panel" id="short-coach" aria-labelledby="short-coach-title">
+            <h3 id="short-coach-title">Первое построение</h3>
+            <div id="short-build"></div>
+            <div class="feedback" id="short-build-feedback" role="status" hidden></div>
+            <div class="hint-text" id="short-hint-text" role="status" hidden></div>
+          </section>
+          <section class="review" id="short-review" aria-label="Разбор задачи" hidden></section>
+          <div class="task-navigation">
+            <button type="button" id="short-previous" class="quiet">← Предыдущая</button>
+            <button type="button" id="short-next" class="quiet">Следующая →</button>
+            <button type="button" id="short-finish" class="primary" hidden>Завершить проверку</button>
+          </div>
+        </div>
+      </div>
+      <details class="sources"><summary>Источники задач</summary><ol id="short-sources"></ol></details>
+    </section>
+    <section id="extended-part" aria-label="Стереометрия с развёрнутым решением" hidden>
     <nav id="task-list" class="task-list" aria-label="Задачи лаборатории"></nav>
     <div class="workspace">
       <section class="drawing" aria-labelledby="drawing-title">
@@ -81,7 +160,12 @@
       </div>
     </div>
     <details class="sources"><summary>Источники задач</summary><ol id="sources-list"></ol></details>
+    </section>
   </main>
+  <dialog id="short-report" aria-labelledby="short-report-title">
+    <div class="dialog-head"><h2 id="short-report-title">Мой прогресс по части 1</h2><button class="icon-button" id="short-close-report" type="button" aria-label="Закрыть">×</button></div>
+    <div id="short-report-content"></div>
+  </dialog>
   <dialog id="report" aria-labelledby="report-title">
     <div class="dialog-head"><h2 id="report-title">Мой прогресс</h2><button class="icon-button" id="close-report" type="button" aria-label="Закрыть">×</button></div>
     <div id="report-content"></div>

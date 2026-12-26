@@ -1,7 +1,7 @@
 import { datasets, createModel } from './ege-tasks.js';
 import { build, matches, sliceData, tools } from './ege-geometry.js';
 import { checkAnswer, evaluate } from './ege-answer.js';
-import { Drawing } from './ege-view.js';
+import { Drawing } from './ege-view.js?v=2';
 
 const $ = id => document.getElementById(id);
 const phases = ['Построение', 'Доказательство', 'Вычисления', 'Решение'];

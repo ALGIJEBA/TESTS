@@ -17,7 +17,7 @@ function stereo(root) {
  const constructors=el('div',null,'pm-filter');
  constructors.style.margin='14px 0 0';
  constructors.append(link('3D-конструктор','./stereometry/index.html'),link('Свободное построение','./stereometry/free.html'));
- card.append(el('h3','Стереометрия ЕГЭ. Что построить?'),el('p','Десять задач с построениями на 3D-модели, переходом к плоскому чертежу и пошаговым разбором.'),link('Открыть тренажёр','./stereometry/ege.html','button'),constructors);
+ card.append(el('h3','Стереометрия ЕГЭ. Что построить?'),el('p','20 задач с кратким ответом и 10 задач с доказательством. 3D-модели, плоские чертежи и пошаговые разборы.'),link('Открыть тренажёр','./stereometry/ege.html','button'),constructors);
  root.append(card);
 }
 function route(){if(!location.hash.startsWith('#pm/'))return;const [,kind='home',level,subject]=decodeURIComponent(location.hash.slice(1)).split('/');header.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash===url(kind)?'page':'false'));if(kind==='home'){showPageOriginal('home');return;}portal.replaceChildren();const crumbs=el('nav',null,'breadcrumbs');crumbs.append(link('Главная','#pm/home','button'));if(kind==='help'){showPage('instructions');return;}const label=kind==='labs'?'Лаборатория':'Тесты';crumbs.append(link(label,url(kind),'button'));portal.append(crumbs,el('h1',level?label+' · '+(/^[5-9]$|^1[01]$/.test(level)?level+' класс':level):label));

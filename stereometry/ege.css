@@ -189,6 +189,46 @@
 .report-table td, .report-table th { text-align: left; border-bottom: 1px solid var(--border); padding: 5px 3px; }
 .report-table :is(td, th):not(:first-child) { text-align: center; }
 .noscript { margin: 15px; }
+.exam-parts { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 12px; }
+.exam-parts a {
+  color: #352375;
+  display: inline-flex;
+  align-items: center;
+  min-height: 45px;
+  padding: 5px 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-weight: 750;
+  text-decoration: none;
+  background: white;
+}
+.exam-parts a:hover { border-color: var(--accent); }
+.exam-parts [aria-current='page'] { background: #352375; color: white; border-color: #352375; }
+.short-navigation { margin: 0 0 12px; }
+.short-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; margin: 0 0 6px; }
+.stereo-ege .short-tools select { width: min(380px, 100%); font-size: .9rem; }
+.short-tools > label, .short-inspect label { font-size: .83rem; color: var(--muted); font-weight: 720; }
+.short-task-list { margin: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.short-task-list .task-choice { min-height: 45px; }
+.short-task-list span { display: block; }
+.short-task-list .task-choice.is-saved:not([aria-current='step']) { color: #4431ae; background: var(--tint); }
+#short-mode-label { position: static; width: fit-content; margin: 8px 8px 0; }
+.short-inspect { display: flex; flex-wrap: wrap; align-items: center; column-gap: 7px; row-gap: 3px; padding: 7px 10px 10px; }
+.stereo-ege .short-inspect select { width: min(255px, 100%); }
+#short-question { font-weight: 720; }
+#short-given math, #short-question math, #short-review math { font-size: 1.12em; }
+.short-answer-form { display: grid; gap: 3px; margin-top: 9px; }
+.short-answer-form label { color: var(--muted); font-size: .83rem; font-weight: 720; }
+.short-answer-row { display: grid; grid-template-columns: minmax(74px, 1fr) auto; gap: 6px; }
+.short-answer-row button { padding-inline: 9px; font-size: .91rem !important; }
+#short-after-answer:empty { display: none; }
+#short-hint-text { margin-top: 6px; }
+#short-report { width: min(670px, calc(100% - 24px)); max-height: 88vh; border: 1px solid var(--border); border-radius: 20px; padding: 14px; background: white; color: inherit; }
+#short-report::backdrop { background: #2117447a; }
+#short-report p { font-size: .91rem; line-height: 1.4; }
+#short-report .report-table td { vertical-align: top; }
+#short-report .report-table button { min-height: 34px; }
+#short-finish { font-size: .87rem; }
 @media (max-width: 1050px) {
   .task-choice span { display: none; }
 }
@@ -198,6 +238,7 @@
   .lesson { display: contents; }
   .problem { grid-row: 1; }
   .stage canvas { height: min(47vh, 430px); min-height: 310px; }
+  .short-task-list span { display: none; }
 }
 @media (max-width: 500px) {
   .stereo-ege .lab-wrap { padding: 18px 11px 26px; }
@@ -215,4 +256,9 @@
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .step-marker { font-size: .7rem !important; }
   .lengths { gap: 4px; }
+  .stereo-ege .short-tools select { flex: 1; width: auto; min-width: 0; }
+  .short-tools .segmented { flex-basis: 100%; width: fit-content; }
+  .short-tools > label { white-space: nowrap; }
+  .short-answer-row { grid-template-columns: minmax(60px, 1fr) auto; }
+  #short-report .report-table { font-size: .77rem; }
 }
