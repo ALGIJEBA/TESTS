@@ -25,6 +25,11 @@ if(!level){portal.append(el('p',kind==='labs'?'Меняй параметры и 
 const filters=el('nav',null,'pm-filter');filters.setAttribute('aria-label','Предмет');for(const s of ['math','physics']){const a=link(subjectCatalog[s].title,url(kind,level,s));a.setAttribute('aria-current',s===subject?'page':'false');filters.append(a);}portal.append(filters);
 if(!subject||!subjectCatalog[subject]){const grid=el('div',null,'cards');for(const s of ['math','physics']){const card=el('div',null,'card');card.append(el('h3',subjectCatalog[s].title),link('Открыть',url(kind,level,s),'button'));grid.append(card);}portal.append(grid);showPageOriginal(portal.id);return;}
 portal.append(el('h2',subjectCatalog[subject].title));const grid=el('div',null,'cards');portal.append(grid);
+if(subject==='math'&&['5','6'].includes(level)){
+ const decimal=el('div',null,'card');
+ decimal.append(el('h3','Десятичные дроби'),el('p','Умножение и деление на моделях, задачи и тест из 15 вопросов.'),link(kind==='labs'?'Открыть лабораторию':'Пройти тест','./laboratoriya-drobej/decimals.html'+(kind==='labs'?'':'#test'),'button'));
+ grid.append(decimal);
+}
 if(level==='ОГЭ'&&subject==='math'){
  const training=el('div',null,'card');
  training.append(el('h3','ОГЭ 2027 · Математика'),el('p','Интерактивные лаборатории, варианты на время, разбор ошибок и личный прогресс.'),link('Открыть тренажёр','./oge-2027.html'+(kind==='labs'?'#labs':'#variants'),'button'));
