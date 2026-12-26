@@ -37,6 +37,11 @@ if(level==='ОГЭ'&&subject==='math'){
 }
 if(kind==='labs'){
  const cards=labs(subject,level);
+ if(subject==='physics'&&level==='10'){
+  const pressure=el('div',null,'card');
+  pressure.append(el('h3','Давление и плавучесть'),el('p','Десять опытов по давлению твёрдых тел, жидкостей и газов, три задачи и итоговая проверка.'),link('Открыть лабораторию','./pressure/','button'));
+  cards.unshift(pressure);
+ }
  if(subject==='math'&&['5','6','7','8'].includes(String(level))){
   const existing=cards.findIndex(card=>card.querySelector('h3')?.textContent==='Лаборатория линейных уравнений');
   const balance=el('div',null,'card');

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Десять виртуальных опытов по давлению и плавучести для физики 10 класса. Сравнение замеров, графики и задачи с разбором.">
+  <title>Давление и плавучесть · PHYS&amp;MATH</title>
+  <link rel="stylesheet" href="../physmath.css?v=4">
+  <link rel="stylesheet" href="lab.css">
+  <script type="module" src="lab.js"></script>
+</head>
+<body class="pressure-lab">
+  <header class="pressure-header">
+    <a class="logo" href="../index.html#pm/home">PHYS&amp;MATH</a>
+    <a class="back-link" href="../index.html#pm/labs/10/physics"><span aria-hidden="true">←</span> Лаборатории 10 класса</a>
+  </header>
+  <main class="pressure-main">
+    <div class="intro">
+      <div>
+        <p class="subject">Физика · 10 класс</p>
+        <h1>Давление и плавучесть</h1>
+        <p>Меняй одну величину, сравнивай два замера и объясняй, почему результат изменился.</p>
+      </div>
+      <p class="course-progress"><strong id="progress-count">0 из 10</strong> опытов</p>
+    </div>
+    <nav class="work-tabs" aria-label="Разделы лаборатории">
+      <a href="#exp-1" data-tab="experiments">Опыты</a>
+      <a href="#tasks" data-tab="tasks">Комбинированные задачи</a>
+      <a href="#quiz" data-tab="quiz">Итоговая проверка</a>
+    </nav>
+    <section id="experiments-panel" aria-label="Опыты">
+      <nav class="experiment-list" id="experiment-list" aria-label="Выбор опыта"></nav>
+      <div class="workbench">
+        <div class="visuals">
+          <section class="lab-card apparatus" aria-labelledby="apparatus-title">
+            <div class="apparatus-head"><h2 id="apparatus-title">Установка</h2><p id="model-status"></p></div>
+            <svg id="diagram" viewBox="0 0 740 392" role="img" aria-label="Схема опыта"></svg>
+            <div id="scene-buttons" class="scene-buttons" hidden></div>
+          </section>
+          <section class="lab-card instruments" id="instruments" aria-labelledby="readout-title" hidden>
+            <h2 id="readout-title">Текущие показания</h2>
+            <dl id="readouts" class="readouts"></dl>
+            <p id="model-note" class="model-note" hidden></p>
+          </section>
+          <section class="lab-card graphs" id="graphs" aria-labelledby="graph-heading" hidden>
+            <div class="graph-head"><h2 id="graph-heading">График опыта</h2><div id="graph-choices" class="graph-choices" hidden></div></div>
+            <div id="plot"></div>
+            <p id="graph-note" class="model-note"></p>
+            <div id="atmosphere-extra" hidden></div>
+          </section>
+        </div>
+        <div class="story">
+          <section class="lab-card experiment-intro" aria-labelledby="experiment-title">
+            <p id="topic" class="topic"></p>
+            <h2 id="experiment-title" tabindex="-1"></h2>
+            <p id="experiment-lead"></p>
+            <div id="modes" class="modes" aria-label="Установки опыта" hidden></div>
+          </section>
+          <section class="lab-card experiment-step" aria-labelledby="step-heading">
+            <nav id="steps" class="steps" aria-label="Ход опыта"></nav>
+            <h3 id="step-heading" tabindex="-1"></h3>
+            <div id="interaction"></div>
+            <div id="step-feedback" class="feedback" role="status" hidden></div>
+            <button type="button" class="text-action" id="hint">Нужна подсказка</button>
+            <div id="hint-box" class="hint-box" aria-live="polite" hidden></div>
+          </section>
+          <div class="experiment-nav">
+            <button class="quiet" type="button" id="previous">← Предыдущий опыт</button>
+            <button class="quiet" type="button" id="next">Следующий опыт →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="tasks-panel" aria-labelledby="tasks-heading" class="after-experiments" hidden>
+      <h2 id="tasks-heading">Три комбинированные задачи</h2>
+      <nav id="task-list" class="mode-list" aria-label="Выбор комбинированной задачи"></nav>
+      <div class="workbench tasks-workbench">
+        <section class="lab-card apparatus" aria-label="Схема задачи">
+          <div class="apparatus-head"><h2>Схема задачи</h2></div>
+          <svg id="task-diagram" viewBox="0 0 740 392" role="img" aria-label="Схема комбинированной задачи"></svg>
+        </section>
+        <section id="task-content" class="lab-card"></section>
+      </div>
+    </section>
+    <section id="quiz-panel" aria-labelledby="quiz-heading" class="after-experiments" hidden>
+      <h2 id="quiz-heading">Пять вопросов на понимание</h2>
+      <form id="quiz-form" novalidate></form>
+    </section>
+    <noscript><p>Чтобы запускать опыты и менять параметры, включи JavaScript в браузере.</p></noscript>
+  </main>
+</body>
+</html>
