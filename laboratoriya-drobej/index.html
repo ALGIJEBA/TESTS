@@ -29,7 +29,7 @@
 <p class="tiny" style="margin:15px 0 4px">Пройдено заданий</p><div class="progress" role="progressbar" aria-label="Прогресс занятий"><div id="globalProgress" style="width:0%"></div></div><p class="mini" id="progressText">0 правильных ответов</p>
 </aside>
 <main class="main">
-<nav class="tabs" aria-label="Разделы лаборатории"><button class="tab active" data-tab="explore">🍕 1. Дели целое</button><button class="tab" data-tab="read">🧠 2. Прочитай дробь</button><button class="tab" data-tab="part">🍎 3. Найди часть</button><button class="tab" data-tab="reverse">🔍 4. Найди целое</button><button class="tab" data-tab="percent">💯 5. Что такое %?</button><button class="tab" data-tab="percentTask">🎯 6. Процент от числа</button></nav>
+<nav class="tabs" aria-label="Разделы лаборатории"><button class="tab active" data-tab="explore">🍕 1. Дели целое</button><button class="tab" data-tab="read">🧠 2. Прочитай дробь</button><button class="tab" data-tab="part">🍎 3. Найди часть</button><button class="tab" data-tab="reverse">🔍 4. Найди целое</button><button class="tab" data-tab="percent">💯 5. Что такое %?</button><button class="tab" data-tab="percentTask">🎯 6. Процент от числа</button><a class="tab" style="text-decoration:none" href="decimals.html">7. Десятичные дроби →</a></nav>
 <section id="explore" class="module card"><span class="tag">Эксперимент №1</span><h2>Раздели пиццу на равные части</h2><p>Выбери, на сколько частей разделим пиццу. Затем нажимай на кусочки, чтобы взять их.</p>
 <div class="controls"><div class="control"><label for="parts">Всего частей:</label><input type="range" id="parts" min="2" max="10" value="4"><output id="partsOut">4</output></div><button class="btn secondary" id="resetPieces">↻ Очистить</button><button class="btn soft" id="fillOne">+ Взять кусочек</button></div>
 <div class="visual"><div class="pieces" id="pieces" style="--parts:4"></div><div class="big-result" id="fractionDisplay"></div></div>
@@ -87,4 +87,4 @@ $('resetProgress').onclick=()=>{if(confirm('Сбросить сохранённ�
 })();
 </script>
 </body>
-<script>document.querySelector("header")?.insertAdjacentHTML("afterbegin",'<a class="pm-brand" href="../index.html#pm/labs/ЕГЭ/math">PHYS&MATH · Лаборатория</a>');</script></html>
+<script>document.querySelector("header")?.insertAdjacentHTML("afterbegin",'<a class="pm-brand" href="../index.html#pm/labs/5/math">PHYS&MATH · Лаборатория</a>');</script></html>
