@@ -27,7 +27,8 @@ if(!subject||!subjectCatalog[subject]){const grid=el('div',null,'cards');for(con
 portal.append(el('h2',subjectCatalog[subject].title));const grid=el('div',null,'cards');portal.append(grid);
 if(subject==='math'&&['5','6'].includes(level)){
  const decimal=el('div',null,'card');
- decimal.append(el('h3','Десятичные дроби'),el('p','Умножение и деление на моделях, задачи и тест из 15 вопросов.'),link(kind==='labs'?'Открыть лабораторию':'Пройти тест','./laboratoriya-drobej/decimals.html'+(kind==='labs'?'':'#test'),'button'));
+ const course=level==='6'&&kind==='labs';
+ decimal.append(el('h3','Десятичные дроби'),el('p',course?'Разряды, перевод дробей, вычисления и задачи на моделях.':'Умножение и деление на моделях, задачи и тест из 15 вопросов.'),link(kind==='labs'?'Открыть лабораторию':'Пройти тест','./laboratoriya-drobej/decimals.html'+(course?'#course':kind==='labs'?'':'#test'),'button'));
  grid.append(decimal);
 }
 if(level==='ОГЭ'&&subject==='math'){
