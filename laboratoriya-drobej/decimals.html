@@ -1,0 +1,106 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Десятичные дроби · PHYS&MATH</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1070px;padding:24px;color:#221c50;background:#f6f5ff;font:17px/1.5 system-ui,sans-serif}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;font-size:15px}a{color:#5141bf;font-weight:800;text-decoration:none}a:hover{text-decoration:underline}h1,h2,h3{line-height:1.16;letter-spacing:-.035em;margin:12px 0}h1{font-size:clamp(31px,5vw,54px);margin:24px 0}button,input,select{font:inherit;color:inherit;border:1px solid #d6cffb;background:white;border-radius:15px;padding:11px 16px;font-weight:700;max-width:100%}button,select{cursor:pointer}button:hover{border-color:#6450da}.active,.primary{background:#5b42ce;color:white}button:disabled{opacity:.6;cursor:default}main{margin:18px 0}.panel,article{background:white;border-radius:25px;padding:24px;border:1px solid #e3dffc}.split{display:grid;grid-template-columns:1fr 1.08fr;gap:18px}.model{background:#261e59;color:white;text-align:center;padding:20px;border-radius:23px;min-width:0}.model b{color:#ffdc81}.model p{margin:8px 0}.grid{width:100%;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:265px;margin:17px auto}.grid i{aspect-ratio:1;border-radius:3px;background:#494178}.grid .a{background:#a598ff}.grid .b{background:#ffda76}.track{display:flex;gap:1px;margin:14px 0}.track span{height:40px;flex:1;background:#a598ff;border-radius:7px}.track span:nth-child(odd){background:#ffda76}.big{font-size:clamp(24px,4vw,36px);font-weight:850;font-variant-numeric:tabular-nums}.rule,.tip,.good,.err{background:#eeeaff;padding:14px 16px;border-radius:15px;margin:14px 0}.tip{background:#fff3ce}.good{background:#dbf6ed;color:#135941}.err{background:#fff0df;color:#813900}label{display:block;font-weight:750;margin:12px 0 6px}input[type=range]{width:100%;padding:0;accent-color:#ffc952}input[type=text]{width:155px}small,.muted{color:#676282}.eyebrow{font-size:13px;font-weight:850;letter-spacing:.1em;color:#6450ce;text-transform:uppercase}.model .eyebrow{color:#cdc6ff}summary{cursor:pointer;font-weight:750}details{margin:16px 0}progress{width:100%;accent-color:#634adb}article{margin:10px 0;padding:16px}nav button{flex:auto}button:focus-visible,input:focus-visible{outline:3px solid #d59b16}#steps p{margin:6px 0}#draw{min-height:290px;display:grid;align-content:center}.panel{min-width:0}output{color:#ffda76}footer{font-size:14px;color:#625b7e}@media(max-width:740px){body{padding:12px;font-size:16px}.split{grid-template-columns:1fr}.panel,.model{padding:16px}nav{display:grid;grid-template-columns:1fr 1fr}button{padding:10px}#draw{min-height:0}.grid{max-width:180px}.track{gap:2px}}
+</style>
+<header><a href="../index.html#pm/labs/5/math">← PHYS&MATH</a><a href="./">Дроби и проценты ↗</a></header>
+<h1>Десятичные дроби</h1>
+<nav><button data-id="mul">× Умножение</button><button data-id="div">÷ Деление</button><button data-id="work">Задачи</button><button data-id="test">Тест · 15</button></nav>
+<main id="lab"></main>
+<footer>5–6 класс · Можно вводить запятую или точку. Попытки теста сохраняются в этом браузере.</footer>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>String(+n.toFixed(6)).replace('.',','),parse=s=>/^\d+(?:[.,]\d+)?$/.test(s.trim())?Number(s.replace(',','.')):NaN;
+const rule=['Умножь числа без запятых. Посчитай все знаки после запятых в обоих множителях вместе. Отдели столько знаков справа в ответе. Если цифр мало, допиши нули слева.','Сделай делитель целым. Для этого перенеси запятую вправо в обоих числах на одинаковое число знаков. Если нужно, допиши нули справа. Раздели как обычно.'];
+let mode,task=0,q=0,answers=[],step=0;
+function route(){
+ mode=['mul','div','work','test'].includes(location.hash.slice(1))?location.hash.slice(1):'mul';
+ document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.id===mode);b.onclick=()=>location.hash=b.dataset.id});
+ if(mode==='test')return quiz();if(mode==='work')return practice();
+ const d=mode==='div';
+ $('lab').innerHTML=`<div class="split"><section class="model"><div class="eyebrow">${d?'Мерная лента':'Квадрат из 100 клеток'}</div><div id="draw"></div>
+ <label for="x">${d?'Длина ленты':'Ширина полосы'} <output id="xo"></output></label><input id="x" type="range" min="1" max="${d?5:10}" value="${d?2:4}">
+ <label for="y">${d?'Длина кусочка':'Доля полосы, которую берём'} <output id="yo"></output></label><input id="y" type="range" min="1" max="${d?4:10}" value="${d?2:3}"></section>
+ <section class="panel"><div class="eyebrow">Опыт · ${d?'02':'01'}</div><h2>${d?'Сколько кусочков получится?':'Какую часть квадрата берём?'}</h2><p>${d?'Сравни метры и дециметры. Длина ленты та же, меняются только единицы измерения.':'Весь квадрат равен 1. Один столбец — 0,1. Одна клетка — 0,01. Меняй ползунки и следи за жёлтыми клетками.'}</p><div class="rule"><b>Запомни</b><br>${rule[+d]}</div><div id="calc"></div><details><summary>${d?'А если делитель — 0,04?':'Зачем дописывать нули?'}</summary><p>${d?'0,6 ÷ 0,04 = 60 ÷ 4 = 15. Умножили оба числа на 100. Проверим обратным действием. 15 × 0,04 = 0,6.':'0,2 × 0,03. Сначала 2 × 3 = 6. Всего три знака после запятых. Запишем 6 тысячных — 0,006.'}</p></details><button class="primary" id="try">Попробовать самому →</button></section></div>`;
+ $('try').onclick=()=>{task=d?1:0;location.hash='work'};$('x').oninput=$('y').oninput=draw;draw()
+}
+function draw(){
+ const d=mode==='div',a=+$('x').value*(d?6:1),b=d?[0,1,2,3,6][+$('y').value]:+$('y').value,x=fmt(a/10),y=fmt(b/10),n=a*b;
+ $('xo').value=x+(d?' м':'');$('yo').value=y+(d?' м':'');
+ if(d){
+ $('draw').innerHTML=`<div class="big">${x} ÷ ${y} = <b>${a/b}</b></div><p>Лента · ${x} м из 3 м</p><div class="track" style="width:${a/30*100}%">${'<span></span>'.repeat(a/b)}</div><p>В каждом кусочке ${y} м</p><p>${x} м = ${a} дм<br>${y} м = ${b} дм</p>`;
+ $('calc').innerHTML=`<h3>Разбор по шагам</h3>1. Умножаем оба числа на 10.<br>2. ${x} ÷ ${y} = ${a} ÷ ${b} = <b>${a/b}</b>.<br>3. Проверка — ${a/b} × ${y} = ${x}.<p>${b<10?'Кусочки короче метра. Их количество больше числового значения длины в метрах.':'Каждый кусок длиной ровно метр.'}</p>`;
+ }else{
+ let cells='';for(let i=0;i<100;i++)cells+='<i class="'+(i%10<a?(i<10*b?'b':'a'):'')+'"></i>';
+ $('draw').innerHTML=`<div class="big">${x} × ${y} = <b>${fmt(n/100)}</b></div><div class="grid">${cells}</div>В полосе ${10*a} клеток. Выбрано рядов — ${b} из 10.<br><b>Жёлтых клеток — ${n} из 100.</b>`;
+ const places=+(a<10)+ +(b<10);
+ $('calc').innerHTML=`<h3>Разбор по шагам</h3>1. Без запятых получаем ${a===10?1:a} × ${b===10?1:b} = ${n/10**(2-places)}.<br>2. Знаков после запятых — ${+(a<10)} + ${+(b<10)} = ${places}.<br>3. Ответ — <b>${(n/100).toFixed(places).replace('.',',')}</b>.<p>${b<10?'Взяли только часть полосы. Ответ меньше первого числа.':'Взяли всю полосу. Умножение на 1 сохраняет число.'}</p>`
+ }}
+
+const exercises=[
+['0,6 × 0,4',0,24,0.24,'6 × 4','Сколько знаков после двух запятых вместе? Отдели два знака справа.'],
+['2,4 ÷ 0,6',1,6,4,'Перенеси обе запятые на один знак. Каким стал делитель?','Теперь раздели 24 на 6.'],
+['0,03 × 0,2',0,6,0.006,'3 × 2','Отдели три знака справа. Шесть тысячных меньше одной сотой.'],
+['5,6 ÷ 4',1,56,1.4,'Сколько десятых в числе 5,6?','56 десятых делим на 4. Получится 14 десятых. Запиши их в единицах.'],
+['В одной бутылке 0,75 л сока. Сколько литров в 4 бутылках?',0,300,3,'75 × 4','Верни два знака после запятой. Нули в конце дробной части можно убрать.'],
+['Из 1,5 м ленты режут браслеты по 0,25 м. Сколько браслетов получится?',1,150,6,'Сколько сантиметров в 1,5 м?','Один браслет — 25 см. Сколько раз по 25 см поместится в ленте?'],
+['Килограмм яблок стоит 120 ₽. Сколько рублей стоят 0,35 кг?',0,4200,42,'120 × 35','Отдели две цифры справа. Покупка легче половины килограмма, значит, стоит меньше 60 ₽.'],
+['В канистре 3,6 л. Воду разлили поровну в 8 бутылок. Сколько литров в каждой?',1,360,0.45,'Сколько сотых литра в 3,60 л?','360 сотых раздели на 8. Запиши 45 сотых в литрах.']];
+function practice(){
+ step=0;let [title,d,v,res,one,two]=exercises[task];
+ $('lab').innerHTML=`<section class="panel"><div class="row"><span class="eyebrow">Практика</span><select id="pick" aria-label="Выбери задачу">${['Умножение','Деление','Нули слева','Делим на целое','Бутылки сока','Браслеты','Цена яблок','Канистра'].map((x,i)=>'<option '+(i===task?'selected':'')+'>'+(i+1)+' · '+x+'</option>').join('')}</select></div><h2>${title}</h2><div id="steps"></div><label id="ask" for="entry"></label><form class="row" id="form"><input type="text" inputmode="decimal" id="entry" autocomplete="off"><button class="primary">Проверить</button><button type="button" id="help">Подсказка</button></form><div id="msg" role="status"></div><button id="next" hidden>Дальше →</button></section>`;
+ $('pick').onchange=e=>{task=e.target.selectedIndex;practice()};
+ function promptStep(){ $('ask').textContent=['Какое действие нужно? Введи 1 для умножения или 2 для деления.',one,'Итоговый ответ'][step];$('entry').value='';}
+ function msg(s,c){$('msg').innerHTML='<div class="'+c+'">'+s+'</div>'}
+ const hints=[d?'Узнай, сколько равных порций помещается в целом или сколько достанется каждой.':'Ищем общую величину по размеру одной порции и количеству порций.',rule[d],two];
+ if(task<4)step=1;
+ promptStep();
+ if(task>=4){$('form').hidden=true;$('form').style.display='none';$('ask').textContent='Какое действие нужно?';$('steps').innerHTML='<div class="row"><button>× Умножить</button><button>÷ Разделить</button></div>'; $('steps').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i!==d)return msg(hints[0],'err');$('steps').innerHTML='<p>'+hints[0]+'</p>';$('form').hidden=false;$('form').style.display='flex';step=1;promptStep();msg(rule[d],'rule')})}else msg(rule[d],'rule');
+ $('help').onclick=()=>msg(hints[step],'tip');
+ $('form').onsubmit=e=>{e.preventDefault();if(step>2)return;let val=parse($('entry').value);if(val!==[0,v,res][step])return msg(isNaN(val)?'Введи число. Например, 0,5.':step===1?one+' → '+fmt(v)+'. Повтори этот шаг.':two,'err');
+ $('steps').innerHTML+='<p>✓ '+$('ask').textContent+' → <b>'+fmt(val)+'</b></p>';
+ if(++step===2){promptStep();msg(rule[d],'rule');$('entry').focus()}else{$('form').style.display='none';$('ask').textContent='';msg('Верно! '+['0,6 × 0,4 = 0,24','2,4 ÷ 0,6 = 24 ÷ 6 = 4','0,03 × 0,2 = 0,006','5,6 ÷ 4 = 1,4','0,75 × 4 = 3 л','1,5 ÷ 0,25 = 6 браслетов','120 × 0,35 = 42 ₽','3,6 ÷ 8 = 0,45 л'][task],'good');$('next').hidden=false}};
+ $('next').onclick=()=>{if(++task===8){task=0;location.hash='test'}else practice()}
+}
+const bank=[
+[0,'0,7 × 0,3',0.21,'7 × 3 = 21. Отделяем два знака справа.',2.1,21],
+[0,'1,2 × 4',4.8,'12 × 4 = 48. В числе 1,2 один знак после запятой.',48,0.48],
+[0,'0,05 × 0,4',0.02,'5 × 4 = 20. Три знака дают 0,020 = 0,02.',0.2,2],
+[1,'3,6 ÷ 0,6',6,'Умножаем оба числа на 10. Получаем 36 ÷ 6 = 6.',0.6,60],
+[1,'0,8 ÷ 4',0.2,'8 десятых делим на 4. Получаем 2 десятых.',2,0.02],
+[1,'1,5 ÷ 0,05',30,'150 ÷ 5 = 30 после переноса обеих запятых на два знака.',3,0.3],
+[2,'Сколько стаканов по 0,2 л можно наполнить из 2 л?',10,'2 ÷ 0,2 = 20 ÷ 2 = 10 стаканов.',0.4,1],
+[2,'В пачке 0,4 кг крупы. Сколько килограммов в трёх пачках?',1.2,'0,4 × 3 = 1,2 кг.',12,0.12],
+[0,'2,5 × 0,2',0.5,'25 × 2 = 50. Отделяем два знака и получаем 0,50.',5,0.05],
+[1,'7,2 ÷ 3',2.4,'72 десятых делим на 3. Получаем 24 десятых.',24,0.24],
+[0,'0,08 × 0,5',0.04,'Половина восьми сотых — четыре сотых.'],
+[1,'4,5 ÷ 0,15',30,'Умножаем оба числа на 100. Получаем 450 ÷ 15 = 30.'],
+[2,'За 1 м ткани платят 80 ₽. Сколько рублей стоят 1,25 м?',100,'80 × 1,25 = 100 ₽. Четверть метра стоит 20 ₽.'],
+[2,'Из 2,4 кг орехов делают пакеты по 0,3 кг. Сколько пакетов получится?',8,'2,4 ÷ 0,3 = 24 ÷ 3 = 8.'],
+[2,'За 5 одинаковых тетрадей заплатили 87,5 ₽. Сколько рублей стоит одна?',17.5,'87,5 ÷ 5 = 17,5 ₽. Умножением на 5 получим 87,5.']];
+const key='pm.decimals.v1',names=['Умножение','Деление','Задачи'];let historyList=[];
+try{historyList=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+function quiz(){
+ if(q===15){
+ let score=answers.filter((v,i)=>v===bank[i][2]).length;
+ $('lab').innerHTML=`<section class="panel"><h2>${score} из 15 · ${Math.round(score*100/15)}%</h2><h3>Где были ошибки</h3>${names.map((n,j)=>{let errors=bank.filter(([t,,v],i)=>t===j&&answers[i]!==v).length;return n+' · ошибок '+errors+' из 5<progress max="5" value="'+errors+'"></progress>'}).join('')}<button class="primary" id="again">Пройти ещё раз</button></section>`+bank.map(([,title,v,why],i)=>`<article>${i+1}. ${title}<div class="${answers[i]===v?'good':'err'}">Твой ответ — ${fmt(answers[i])}. Верно — ${fmt(v)}.</div>${why}</article>`).join('');
+ $('again').onclick=()=>{q=0;answers=[];quiz()};return}
+ let [t,title,v,why,...opts]=bank[q],done=q<answers.length;
+ $('lab').innerHTML=`<section class="panel"><span class="eyebrow">${names[t]} · ${q+1} из 15</span><progress max="15" value="${answers.length}"></progress><h2>${title}</h2><form id="form" class="row"></form><div id="feedback" role="status"></div><details><summary>Вспомнить правило</summary><p>${t===2?'Чтобы найти общую стоимость или массу одинаковых порций, умножай. Чтобы найти размер или количество равных порций, дели.':rule[t]}</p></details><div id="log"></div></section>`;
+ function respond(a){
+ if(!Number.isFinite(a)){$('feedback').textContent='Введи число без единиц измерения.';return}
+ if(answers.length===q){
+ answers.push(a);
+ if(answers.length===15){
+ historyList.push({date:new Date().toISOString(),score:answers.filter((v,i)=>v===bank[i][2]).length,answers:[...answers]});
+ try{localStorage.setItem(key,JSON.stringify(historyList))}catch{$('log').textContent='Сохранение недоступно в браузере'}
+ }}
+ $('form').innerHTML='Твой ответ — '+fmt(a);
+ $('feedback').innerHTML=`<div class="${v===a?'good':'err'}">${v===a?'Верно!':'Правильный ответ — '+fmt(v)+'.'} ${why}</div><button id="go" class="primary">${q===14?'Результат':'Дальше →'}</button>`;
+ $('go').onclick=()=>{q++;quiz()};
+ }
+ if(done)respond(answers[q]);else if(opts.length){opts.splice(q%3,0,v);opts.forEach(x=>{let b=document.createElement('button');b.type='button';b.textContent=fmt(x);b.onclick=()=>respond(x);$('form').append(b)})}
+ else{$('form').innerHTML='<input aria-label="Числовой ответ" type="text" id="input" inputmode="decimal"><button class="primary">Проверить</button>';$('form').onsubmit=e=>{e.preventDefault();respond(parse($('input').value))}}
+ $('log').textContent='Прошлые результаты из 15 — '+(historyList.map(r=>r.score).join(', ')||'пока нет')
+}
+window.onhashchange=route;route()
+</script></html>
